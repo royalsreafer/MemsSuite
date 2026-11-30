@@ -100,7 +100,14 @@ npm install
 npm test
 ```
 
-The tests cover dataframe parsing, serial adapters, and the client-side analysis modules.
+The tests cover dataframe parsing, serial adapters, the client-side analysis modules, and the header markup.
+
+Responsive header behaviour is covered by browser tests that use Playwright. Install the browser once, then run them:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
 
 ## GitHub Actions
 
