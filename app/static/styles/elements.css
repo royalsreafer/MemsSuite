@@ -38,6 +38,14 @@
     src: url("../fonts/barlow-latin-700.woff2") format("woff2");
 }
 
+:root {
+    --app-surface: var(--bs-body-bg);
+}
+
+[data-bs-theme="dark"] {
+    --app-surface: var(--bs-tertiary-bg);
+}
+
 body {
     font-family: 'Barlow', sans-serif;
     padding-bottom: 10rem;
@@ -52,8 +60,8 @@ body {
     max-height: 25vh;
     overflow-y: auto;
     padding: .5rem 1rem 0 !important;
-    background: #f8f9fa;
-    border-top: 1px solid #dee2e6;
+    background: var(--bs-tertiary-bg);
+    border-top: 1px solid var(--bs-border-color);
     box-shadow: 0 -.25rem .75rem rgba(33, 37, 41, .1);
 }
 
@@ -73,10 +81,10 @@ body {
     width: 2.5rem;
     height: 2rem;
     padding: 0;
-    border: 1px solid #6c757d;
+    border: 1px solid var(--bs-secondary-color);
     border-radius: .25rem;
-    color: #212529;
-    background: #fff;
+    color: var(--bs-body-color);
+    background: var(--bs-body-bg);
     line-height: 1;
 }
 
@@ -122,19 +130,19 @@ body {
 }
 
 .nav-link:disabled {
-    color: lightgray;
+    color: var(--bs-tertiary-color);
 }
 
 .nav-link:disabled:hover {
-    color: lightgray;
+    color: var(--bs-tertiary-color);
 }
 
 header {
     position: sticky;
     top: 0;
     z-index: 1030;
-    background-color: #f8f9fa;
-    border-bottom: 1px solid #dee2e6;
+    background-color: var(--bs-tertiary-bg);
+    border-bottom: 1px solid var(--bs-border-color);
     box-shadow: 0 1px 4px rgba(33, 37, 41, .06);
 }
 
@@ -166,25 +174,25 @@ header {
     border-bottom: 3px solid transparent;
     border-radius: 0;
     background: none;
-    color: #495057;
+    color: var(--bs-secondary-color);
     font-weight: 500;
     white-space: nowrap;
 }
 
 #nav-tab .nav-link:hover:not(:disabled) {
-    color: #0d6efd;
-    border-bottom-color: #b6d4fe;
+    color: var(--bs-link-color);
+    border-bottom-color: var(--bs-primary-border-subtle);
 }
 
 #nav-tab .nav-link.active {
-    color: #0d6efd;
+    color: var(--bs-link-color);
     background: transparent;
-    border-bottom-color: #0d6efd;
+    border-bottom-color: var(--bs-link-color);
     font-weight: 600;
 }
 
 #nav-tab .nav-link:disabled {
-    color: lightgray;
+    color: var(--bs-tertiary-color);
 }
 
 .header-controls {
@@ -202,7 +210,7 @@ header {
 
 .header-controls-group + .header-controls-group {
     padding-left: .75rem;
-    border-left: 1px solid #ced4da;
+    border-left: 1px solid var(--bs-border-color);
 }
 
 .header-controls .btn {
@@ -215,12 +223,12 @@ header {
 .header-debug {
     margin: 0;
     min-height: 0;
-    color: #6c757d;
+    color: var(--bs-secondary-color);
     font-size: .85rem;
     white-space: nowrap;
 }
 
-@media (min-width: 1360px) {
+@media (min-width: 1440px) {
     .header-controls {
         justify-content: flex-end;
         margin-left: auto;
@@ -273,9 +281,29 @@ header {
 }
 
 .fault-passive {
-    background-color: white;
+    background-color: var(--bs-body-bg);
 }
 
 .nofault {
     background-color: yellowgreen;
+}
+
+/* the pale status colours need dark text when the page text is light */
+[data-bs-theme="dark"] .fault-nofault,
+[data-bs-theme="dark"] .fault-warning,
+[data-bs-theme="dark"] .fault-info,
+[data-bs-theme="dark"] .nofault {
+    color: #212529;
+}
+
+[data-bs-theme="dark"] .fault-testing {
+    background-color: rgba(25, 135, 84, .25);
+}
+
+[data-bs-theme="dark"] header {
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+}
+
+[data-bs-theme="dark"] .page-footer {
+    box-shadow: 0 -.25rem .75rem rgba(0, 0, 0, .35);
 }

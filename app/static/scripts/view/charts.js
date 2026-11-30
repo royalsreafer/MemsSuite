@@ -1,9 +1,15 @@
 import "../thirdparty/chart.umd.js";
 import * as Identifier from "./identifiers.js";
 import {charts} from "./init.js";
+import {getCurrentTheme, THEME_CHANGE_EVENT} from "./theme.js";
 
 const sparkLength = 120;
 const chartLength = 120;
+const chartThemes = {
+    light: {text: "#666", border: "rgba(0,0,0,0.1)"},
+    dark: {text: "#adb5bd", border: "rgba(255,255,255,0.12)"},
+};
+let themeListenerAttached = false;
 const skipped = (ctx, value) => ctx.p0.skip || ctx.p0.parsed.y === 0 ? value : undefined;
 const faulty = (ctx, value) => ctx.p0.parsed.y > 0 ? value : undefined;
 
@@ -142,7 +148,33 @@ function getFaultCondition(metricId) {
     return faultConditions[metricId] || "The value was outside the expected operating conditions.";
 }
 
+function applyChartTheme() {
+    const theme = chartThemes[getCurrentTheme()];
+    Chart.defaults.color = theme.text;
+    Chart.defaults.borderColor = theme.border;
+    return theme;
+}
+
+// scale options are copied from the defaults when a chart is created, so existing charts must be updated explicitly
+function restyleChart(chart, theme) {
+    Object.values(chart.options.scales ?? {}).forEach((scale) => {
+        scale.ticks.color = theme.text;
+        scale.title.color = theme.text;
+        scale.border.color = theme.border;
+    });
+    chart.update("none");
+}
+
 export function createCharts() {
+    applyChartTheme();
+    if (!themeListenerAttached) {
+        themeListenerAttached = true;
+        document.addEventListener(THEME_CHANGE_EVENT, () => {
+            const theme = applyChartTheme();
+            charts.forEach((chart) => restyleChart(chart, theme));
+        });
+    }
+
     chartHistorySlider = document.getElementById("chart-history-slider");
     chartHistoryPosition = document.getElementById("chart-history-position");
     chartHistorySlider?.addEventListener("input", (event) => {

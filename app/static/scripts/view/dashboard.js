@@ -1,3 +1,11 @@
+import {getCurrentTheme, THEME_CHANGE_EVENT} from "./theme.js";
+
+const gaugeBorders = {
+    light: {colorBorderOuter: "#fafafa", colorBorderOuterEnd: "#cdcdcd"},
+    dark: {colorBorderOuter: "#6c757d", colorBorderOuterEnd: "#343a40"},
+};
+let themeListenerAttached = false;
+
 const gaugeDefinitions = [
     {
         id: "engine-rpm",
@@ -277,6 +285,13 @@ function updateGauge(gauge, value, faulty, animate) {
 export function initialise() {
     gauges = new Map();
 
+    if (!themeListenerAttached) {
+        themeListenerAttached = true;
+        document.addEventListener(THEME_CHANGE_EVENT, () => {
+            gauges.forEach(({instance}) => instance.update(gaugeBorders[getCurrentTheme()]));
+        });
+    }
+
     if (typeof window.RadialGauge !== "function") {
         console.error("RadialGauge library is unavailable; dashboard gauges cannot be initialized");
         return;
@@ -306,6 +321,7 @@ export function initialise() {
 
         const instance = new window.RadialGauge({
             ...gaugeStyle,
+            ...gaugeBorders[getCurrentTheme()],
             renderTo: canvas.id,
             title: definition.title,
             units: definition.units,

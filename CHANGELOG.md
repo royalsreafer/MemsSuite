@@ -7,6 +7,28 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- Dark theme with a header toggle (Auto, Light, Dark). Auto follows the system setting and the choice is remembered. Charts and gauges restyle immediately when the theme changes.
+- Screenshot of the dashboard in the README.
+- Jest tests for the header markup and theme logic, and Playwright browser tests (`npm run test:e2e`) for the responsive header, tab switching, theme switching and offline fonts.
+- Brian Baas credited as co-author in the licence, footer and page metadata.
+
+### Changed
+
+- Redesigned the header: tabs use an underline style, and the actions are grouped (Connect, Disconnect and Pause; session and log buttons) with a compact Console Debug switch. Actions sit beside the tabs on wide screens and wrap below them, left-aligned, on narrower screens.
+- The header stays pinned on desktop and scrolls away on phones, where the tabs scroll sideways. Content is no longer hidden under the header.
+- Updated Bootstrap from 5.2.2 to 5.3.8.
+- Bundled the Barlow font locally instead of loading it from Google Fonts, so the interface renders the same offline, including in the desktop application.
+- Updated the copyright year to 2026.
+- Updated Rust and JavaScript dependencies, moved to Rust edition 2024 (minimum Rust 1.95), and replaced the Tauri dialog plugin with the `rfd` crate for native file dialogs.
+
+### Fixed
+
+- Tab accessibility: each tab now controls the correct panel, panels have the `tabpanel` role, and the Dashboard tab is active in the initial markup.
+- Removed duplicate viewport meta tags and the obsolete `X-UA-Compatible` tag.
+- Guide text and modal header colours no longer rely on fixed light backgrounds.
+
 ## [0.0.4] - 2026-11-30
 
 ### Added

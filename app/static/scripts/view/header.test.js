@@ -43,6 +43,7 @@ describe("header controls", () => {
         "downloadLogButton",
         "importLogButton",
         "importLogFile",
+        "themeToggle",
         "consoleDebug",
     ])("%s is inside the header controls", (id) => {
         expect(page.querySelector(`.header-controls #${id}`)).not.toBeNull();

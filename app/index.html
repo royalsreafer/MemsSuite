@@ -8,6 +8,18 @@
 	<meta name="google" content="notranslate"/>
 
 	<title>MemsSuite</title>
+	<script>
+		// apply the saved or system colour theme before first paint to avoid a light flash
+		(function () {
+			try {
+				var preference = localStorage.getItem("memssuite-theme");
+				var dark = preference === "dark" || (preference !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+				document.documentElement.setAttribute("data-bs-theme", dark ? "dark" : "light");
+			} catch (e) {
+				document.documentElement.setAttribute("data-bs-theme", "light");
+			}
+		})();
+	</script>
 	<link rel="shortcut icon" href="/static/favicon.ico" />
 
 <!-- includes.html -->
@@ -103,9 +115,12 @@
                             <button id="importLogButton" class="btn btn-outline-secondary ecu-control ecu-enabled-disconnected" type="button">Import Log</button>
                             <input id="importLogFile" type="file" accept=".csv,text/csv" class="d-none">
                         </div>
-                        <div class="form-check form-switch header-debug">
-                            <input class="form-check-input" type="checkbox" role="switch" id="consoleDebug" />
-                            <label class="form-check-label" for="consoleDebug">Console Debug</label>
+                        <div class="header-controls-group header-preferences">
+                            <button id="themeToggle" class="btn btn-outline-secondary" type="button" title="Switch between automatic, light and dark colour themes">Theme</button>
+                            <div class="form-check form-switch header-debug">
+                                <input class="form-check-input" type="checkbox" role="switch" id="consoleDebug" />
+                                <label class="form-check-label" for="consoleDebug">Console Debug</label>
+                            </div>
                         </div>
                     </div>
 			</div>
@@ -148,7 +163,7 @@
 	<div class="modal fade" id="modalSelectPort" tabindex="-1" aria-labelledby="modalSelectPortTitle" aria-hidden="true">
 		<div class="modal-dialog modal-lg modal-dialog-center">
 			<div class="modal-content">
-				<div class="modal-header bg-light text-black">
+				<div class="modal-header bg-body-tertiary">
 					<h5 class="modal-title" id="modalSelectPortTitle">Select Serial Port</h5>
 					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 				</div>
