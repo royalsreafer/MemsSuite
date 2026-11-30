@@ -256,13 +256,19 @@ function getGaugeStatus(definition, value, faulty) {
         : {label: "Outside expected range", className: "is-outside"};
 }
 
-function updateGauge(gauge, value, faulty) {
+function updateGauge(gauge, value, faulty, animate) {
     if (typeof value !== "number" || !Number.isFinite(value)) {
         return;
     }
 
     const {definition, instance, statusElement} = gauge;
     const status = getGaugeStatus(definition, value, faulty);
+    // the gauge library keeps a stale target if a value arrives mid-animation, so replay frames are drawn without animation
+    if (!animate) {
+        instance.animation.cancel();
+        delete instance._value;
+    }
+    instance.options.animation = animate;
     instance.value = definition.displayValue ? definition.displayValue(value) : value;
     statusElement.textContent = status.label;
     statusElement.className = `gauge-status ${status.className}`;
@@ -318,13 +324,13 @@ export function initialise() {
     });
 }
 
-export function update(df, faults = {}, status = undefined) {
+export function update(df, faults = {}, status = undefined, animate = true) {
     Object.entries(df).forEach(([metric, value]) => {
         const gauge = gauges.get(metric);
         if (gauge !== undefined) {
             const faultKeys = gauge.definition.faultKeys || [];
             const faulty = faults[metric] === true || faultKeys.some((key) => faults[key] === true);
-            updateGauge(gauge, value, faulty);
+            updateGauge(gauge, value, faulty, animate);
         }
     });
 

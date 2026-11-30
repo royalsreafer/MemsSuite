@@ -79,7 +79,13 @@ export function importDataframes(csv) {
         const status = analysis.status.at(-1);
         replayStatuses.push(status === undefined ? undefined : {
             isEngineRunning: status.isEngineRunning,
+            isEngineIdle: status.isEngineIdle,
             isLoopClosed: status.isLoopClosed,
+            isO2SystemActive: status.isO2SystemActive,
+            isCoolantSensorFaulty: status.isCoolantSensorFaulty,
+            isAirIntakeSensorFaulty: status.isAirIntakeSensorFaulty,
+            isFuelPumpCircuitFaulty: status.isFuelPumpCircuitFaulty,
+            isThrottlePotCircuitFaulty: status.isThrottlePotCircuitFaulty,
             operationalFaults: {...status.operationalFaults},
             condition: Dashboard.getGaugeCondition(df, status.operationalFaults),
         });
@@ -94,22 +100,10 @@ export function importDataframes(csv) {
     dataframeLog._dataframes = dataframes;
     Chart.refreshCharts();
 
-    const last = dataframes.at(-1);
-    const currentStatus = analysis.status.at(-1);
-
     analysisReport.updateFaultPill();
     View.setButtonsWhenDataHasBeenLogged();
-    updateDataframeMetrics(last);
-
-    if (currentStatus !== undefined) {
-        updateState(last, currentStatus);
-        colouriseFaults(currentStatus.operationalFaults);
-        Dashboard.update(last, currentStatus.operationalFaults, currentStatus);
-    } else {
-        Dashboard.update(last);
-    }
-
-    updateReplayControls();
+    // show the first frame, matching the replay position, rather than the end of the log
+    renderReplayFrame();
     if (document.getElementById("nav-analysis-tab")?.classList.contains("active")) {
         analysisReport.updateReport();
     }
@@ -194,9 +188,9 @@ function renderReplayFrame() {
     if (status !== undefined) {
         updateState(dataframe, status);
         colouriseFaults(status.operationalFaults);
-        Dashboard.update(dataframe, status.operationalFaults, status);
+        Dashboard.update(dataframe, status.operationalFaults, status, false);
     } else {
-        Dashboard.update(dataframe);
+        Dashboard.update(dataframe, {}, undefined, false);
     }
     updateReplayPosition(dataframe, status);
     updateReplayControls();
