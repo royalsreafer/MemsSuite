@@ -7,6 +7,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-01
 ### Added
 
 - Dark theme with a header toggle (Auto, Light, Dark). Auto follows the system setting and the choice is remembered. Charts and gauges restyle immediately when the theme changes.
@@ -73,7 +74,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 - Added circuit and sensor status gauges to the live dashboard.
 
-[unreleased]: https://github.com/royalsreafer/MemsSuite/compare/v0.0.4...HEAD
+[unreleased]: https://github.com/royalsreafer/MemsSuite/compare/v0.0.5...HEAD
+[0.0.5]: https://github.com/royalsreafer/MemsSuite/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/royalsreafer/MemsSuite/releases/tag/v0.0.4
 [0.0.3]: https://github.com/royalsreafer/MemsSuite/releases/tag/v0.0.3
 [0.0.2]: https://github.com/royalsreafer/MemsSuite/releases/tag/v0.0.2
