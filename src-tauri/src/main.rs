@@ -178,6 +178,16 @@ fn save_csv(path: String, contents: String) -> Result<(), String> {
     fs::write(path, contents).map_err(|error| format!("Unable to save CSV file: {error}"))
 }
 
+#[tauri::command]
+async fn choose_csv_save_path(default_name: String) -> Option<String> {
+    rfd::AsyncFileDialog::new()
+        .add_filter("CSV files", &["csv"])
+        .set_file_name(default_name)
+        .save_file()
+        .await
+        .map(|handle| handle.path().to_string_lossy().into_owned())
+}
+
 fn normalize_port(mut port: String) -> String {
     for prefix in ["mems:", "loopback:", "file:"] {
         if let Some(stripped) = port.strip_prefix(prefix) {
@@ -290,13 +300,13 @@ mod tests {
 
 fn main() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
         .manage(AppState::default())
         .invoke_handler(tauri::generate_handler![
             get_available_ports,
             connect,
             disconnect,
             send_command,
+            choose_csv_save_path,
             save_csv
         ])
         .run(tauri::generate_context!())

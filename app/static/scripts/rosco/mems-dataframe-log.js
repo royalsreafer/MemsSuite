@@ -174,11 +174,8 @@ export class DataframeLog {
     async _exportCSV(csv, ecuId) {
         const filename = this._getFilename(ecuId);
         const tauri = window.__TAURI__;
-        if (tauri?.dialog?.save && tauri?.core?.invoke) {
-            const path = await tauri.dialog.save({
-                defaultPath: filename,
-                filters: [{name: "CSV files", extensions: ["csv"]}]
-            });
+        if (tauri?.core?.invoke) {
+            const path = await tauri.core.invoke("choose_csv_save_path", {defaultName: filename});
 
             if (path === null) {
                 return false;
