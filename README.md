@@ -4,6 +4,8 @@ MemsSuite (formerly WebMemsFCR) is a diagnostic tool for Rover MEMS engine contr
 
 The project is the successor to the original MemsFCR diagnostic application.
 
+![MemsSuite dashboard showing engine speed, manifold pressure, and throttle position gauges](app/static/images/readmeheader.png)
+
 ## Features
 
 - Connects to supported Rover MEMS ECUs over a serial diagnostic cable.
