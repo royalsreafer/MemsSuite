@@ -108,7 +108,9 @@ GitHub Actions runs automatically for:
 - Pushes to `main`.
 - Release tags matching `v*.*.*`, such as `v0.0.3`.
 
-Pull requests and `main` pushes run Rust formatting, tests, builds, JavaScript syntax checks, and Jest. A version tag builds a Tauri Windows package and publishes it to a GitHub Release. The release workflow uses GitHub-hosted runners and does not require external deployment credentials.
+Pull requests and `main` pushes run Rust formatting, tests, builds, JavaScript syntax checks, and Jest. A version tag builds and publishes a Windows ZIP (executable and MSI), macOS DMGs for Apple Silicon and Intel, and Linux x86-64 Debian and AppImage packages to a GitHub Release. All builds must succeed before the release is published. The Linux packages are built on Ubuntu 22.04; older distributions may not be compatible.
+
+The macOS builds are ad-hoc signed, not notarized, so macOS may require users to allow them in Privacy & Security. Linux users may need permission to access their serial device. The release workflow uses GitHub-hosted runners and does not require external deployment credentials.
 
 ## Importing and testing a log
 
