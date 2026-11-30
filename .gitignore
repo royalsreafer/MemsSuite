@@ -138,3 +138,6 @@ yarn-error.log*
 pnpm-debug.log*
 .npm/
 coverage/
+
+# Local ECU log recordings (may contain the ECU ID)
+sample-logs/

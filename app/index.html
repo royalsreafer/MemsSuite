@@ -6,15 +6,12 @@
 	<meta name="description" content="MemsSuite Rover MEMS diagnostics">
 	<meta name="author" content="Andrew Jackson, Brian Baas">
 	<meta name="google" content="notranslate"/>
-	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
-	<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
 
 	<title>MemsSuite</title>
 	<link rel="shortcut icon" href="/static/favicon.ico" />
 
 <!-- includes.html -->
 	<!-- Bootstrap 5 -->
-	<meta name="viewport" content="width=device-width, initial-scale=1">
 
 	<script src="/static/scripts/thirdparty/popper.min.js"></script>
 	<script src="/static/scripts/thirdparty/bootstrap.bundle.min.js"></script>
@@ -74,47 +71,43 @@
 <body>
 <div class="page-wrapper toggled">
 	<header>
-		<nav class="navbar-light bg-light navbar-fixed-top fixed-top mx-2 pt-2">
-			<div class="container-fluid">
-				<div class="nav nav-tabs" id="nav-tab" role="tablist">
-					<button class="nav-link navbar-brand" id="nav-dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard" type="button" role="tab" aria-controls="nav-profile" aria-selected="false">Dashboard</button>
-					<button class="nav-link navbar-brand" id="nav-analysis-tab" data-bs-toggle="tab" data-bs-target="#analysis" type="button" role="tab" aria-controls="nav-analysis" aria-selected="true">Analysis
+		<nav class="app-header mx-2" aria-label="Main">
+			<div class="app-header-bar">
+				<div class="nav" id="nav-tab" role="tablist">
+					<button class="nav-link active" id="nav-dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard" type="button" role="tab" aria-controls="dashboard" aria-selected="true">Dashboard</button>
+					<button class="nav-link" id="nav-analysis-tab" data-bs-toggle="tab" data-bs-target="#analysis" type="button" role="tab" aria-controls="analysis" aria-selected="false">Analysis
 						<span class="badge d-none rounded-pill bg-danger fault-count">4</span>
 					</button>
-					<button class="nav-link navbar-brand active" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="nav-profile" aria-selected="false">Charts</button>
-					<button class="nav-link navbar-brand" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="nav-home" aria-selected="true">ECU Data & Tuning</button>
-					<button class="nav-link navbar-brand koeo-enabled" id="nav-test-tab" data-bs-toggle="tab" data-bs-target="#test" type="button" role="tab" aria-controls="nav-test" aria-selected="false">Test Components</button>
-					<button class="nav-link navbar-brand" id="nav-guide-tab" data-bs-toggle="tab" data-bs-target="#guide" type="button" role="tab" aria-controls="nav-guide" aria-selected="false">Guide</button>
+					<button class="nav-link" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Charts</button>
+					<button class="nav-link" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="false">ECU Data &amp; Tuning</button>
+					<button class="nav-link koeo-enabled" id="nav-test-tab" data-bs-toggle="tab" data-bs-target="#test" type="button" role="tab" aria-controls="test" aria-selected="false">Test Components</button>
+					<button class="nav-link" id="nav-guide-tab" data-bs-toggle="tab" data-bs-target="#guide" type="button" role="tab" aria-controls="guide" aria-selected="false">Guide</button>
 
-                    <div class="row">
-                        <div class="col-1 ms-1"> <!-- "col-1 ms-5" when displaying drop down -->
-                            <div class="input-group d-none">
-                                <!--
-                                <button id="connectButton" class="btn btn-success ecu-control ecu-enabled-disconnected" type="button">Connect</button>
-                                -->
-                                <select id="versionButton" class="form-select ecu-control ecu-enabled-disconnected" aria-label="Select ECU Version">
-                                    <option selected value="1.6">SPi&nbsp;(1991-1996)</option>
-                                    <option value="1.9">MPi&nbsp;(1996-2000)&nbsp;untested!</option>
-                                </select>
-                            </div>
+				</div>
+
+				<div class="header-controls">
+                        <div class="input-group d-none">
+                            <select id="versionButton" class="form-select ecu-control ecu-enabled-disconnected" aria-label="Select ECU Version">
+                                <option selected value="1.6">SPi&nbsp;(1991-1996)</option>
+                                <option value="1.9">MPi&nbsp;(1996-2000)&nbsp;untested!</option>
+                            </select>
                         </div>
-                        <div class="col-4 text-nowrap">
+                        <div class="header-controls-group">
                             <button id="connectButton" class="btn btn-success ecu-control ecu-enabled-disconnected" type="button">Connect</button>
                             <button id="disconnectButton" class="btn btn-danger ecu-control ecu-enabled-connected" disabled>Disconnect</button>
                             <button id="pauseButton" class="btn btn-warning ecu-control ecu-enabled-connected" disabled>Pause</button>
+                        </div>
+                        <div class="header-controls-group">
                             <button id="newDiagnosticSessionButton" class="btn btn-outline-primary has-session-data" type="button" title="Clear communication diagnostics and start a new session" disabled>New Session</button>
-                            <button id="downloadLogButton" class="btn btn-secondary has-logged-data" disabled>Download Log</button>
-                            <button id="importLogButton" class="btn btn-secondary ecu-control ecu-enabled-disconnected" type="button">Import Log</button>
+                            <button id="downloadLogButton" class="btn btn-outline-secondary has-logged-data" disabled>Download Log</button>
+                            <button id="importLogButton" class="btn btn-outline-secondary ecu-control ecu-enabled-disconnected" type="button">Import Log</button>
                             <input id="importLogFile" type="file" accept=".csv,text/csv" class="d-none">
-                            <div class="custom-check form-check-inline">&nbsp;
-                                <input class="custom-check-input" type="checkbox" value="" id="consoleDebug" />
-                                <label class="custom-check-label" for="consoleDebug">
-                                    Console Debug
-                                </label>
-                            </div>
+                        </div>
+                        <div class="form-check form-switch header-debug">
+                            <input class="form-check-input" type="checkbox" role="switch" id="consoleDebug" />
+                            <label class="form-check-label" for="consoleDebug">Console Debug</label>
                         </div>
                     </div>
-				</div>
 			</div>
 		</nav>
 	</header>
@@ -177,13 +170,8 @@
 		<div class="container-fluid">
 			<div class="tab-content shadow-sm pt-3">
 
-				<!-- spacing from navbar -->
-				<div class="card-body text-center">
-					&nbsp;
-				</div>
-
 				<!-- ecu data and adjustments -->
-				<div id="home" class="tab-pane fade" aria-labelledby="home">
+				<div id="home" class="tab-pane fade" role="tabpanel" aria-labelledby="nav-home-tab">
 					<div class="card mt-3">
 						<div class="card-body text-center" id="template-adjustments">
 							<!-- adjustments.html -->
@@ -198,7 +186,7 @@
 				</div>
 
 				<!-- charts -->
-				<div id="profile" class="tab-pane fade show active" aria-labelledby="profile">
+				<div id="profile" class="tab-pane fade" role="tabpanel" aria-labelledby="nav-profile-tab">
 					<div class="card mt-3">
 						<div class="card-body" id="template-charts">
 							<!-- charts.html -->
@@ -207,7 +195,7 @@
 				</div>
 
 				<!-- test actuators -->
-				<div id="test" class="tab-pane fade" aria-labelledby="test">
+				<div id="test" class="tab-pane fade" role="tabpanel" aria-labelledby="nav-test-tab">
 					<div class="card mt-3">
 						<div class="card-body" id="template-actuators">
 							<!-- actuators.html-->
@@ -216,7 +204,7 @@
 				</div>
 
 				<!-- analysis -->
-				<div id="analysis" class="tab-pane fade" aria-labelledby="analysis">
+				<div id="analysis" class="tab-pane fade" role="tabpanel" aria-labelledby="nav-analysis-tab">
 					<div class="card mt-3">
 						<div class="card-body" id="template-analysis">
 							<!-- analysis.html-->
@@ -225,7 +213,7 @@
 				</div>
 
 				<!-- dashboard -->
-				<div id="dashboard" class="tab-pane fade" aria-labelledby="dashboard">
+				<div id="dashboard" class="tab-pane fade show active" role="tabpanel" aria-labelledby="nav-dashboard-tab">
 					<div class="card mt-3">
 						<div class="card-body" id="template-dashboard">
 							<!-- dashboard.html-->
@@ -234,7 +222,7 @@
 				</div>
 
 				<!-- guidance -->
-				<div id="guide" class="tab-pane fade">
+				<div id="guide" class="tab-pane fade" role="tabpanel" aria-labelledby="nav-guide-tab">
 					<div class="card-body" id="template-guidance">
 						<!-- guidance.html -->
 					</div>
