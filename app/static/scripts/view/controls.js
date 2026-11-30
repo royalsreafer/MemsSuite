@@ -152,7 +152,7 @@ function showConnectErrorDialog() {
     modalDialog.addEventListener('hidden.bs.modal', () => {
         console.warn('reloading browser');
         document.location.reload();
-    });
+    }, {once: true});
 
     let modal = new bootstrap.Modal(modalDialog);
     modal.show();

@@ -11,7 +11,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 - Dark theme with a header toggle (Auto, Light, Dark). Auto follows the system setting and the choice is remembered. Charts and gauges restyle immediately when the theme changes.
 - Screenshot of the dashboard in the README.
-- Jest tests for the header markup and theme logic, and Playwright browser tests (`npm run test:e2e`) for the responsive header, tab switching, theme switching and offline fonts.
+- Jest tests for the header markup and theme logic, and Playwright browser tests (`npm run test:e2e`) for startup, the responsive header, tab switching, theme switching, offline fonts and importing untrusted logs.
 - Brian Baas credited as co-author in the licence, footer and page metadata.
 
 ### Changed
@@ -22,12 +22,26 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Bundled the Barlow font locally instead of loading it from Google Fonts, so the interface renders the same offline, including in the desktop application.
 - Updated the copyright year to 2026.
 - Updated Rust and JavaScript dependencies, moved to Rust edition 2024 (minimum Rust 1.95), and replaced the Tauri dialog plugin with the `rfd` crate for native file dialogs.
+- CI now runs Clippy with warnings denied and the Playwright browser tests, and installs npm packages without `--force`.
 
 ### Fixed
 
+- Values from imported CSV logs, ECU data, file names and error messages are now shown as text rather than parsed as HTML, so a crafted log can no longer inject script into the application.
+- Serial communication in the desktop application no longer runs on the window's main thread, so the interface stays responsive during ECU reads and the MEMS 1.9 wake-up.
+- The desktop application can only save a log to the location chosen in the save dialog.
+- MEMS 1.9 K-line initialisation over Web Serial no longer fails with an undefined-property error and now passes the command and response size in the correct order.
+- The serial port list in the desktop application reports when no ports are found or the list cannot be read, and builds the list safely from port names.
+- The ECU connection error dialog no longer stacks reload handlers when it is shown more than once.
+- The analysis report shows fault titles even if a fault description fails to load, and no longer displays an error page as report content.
+- The dataframe interval warning now reports the requested interval, and a response that does not match the command is logged.
 - Tab accessibility: each tab now controls the correct panel, panels have the `tabpanel` role, and the Dashboard tab is active in the initial markup.
 - Removed duplicate viewport meta tags and the obsolete `X-UA-Compatible` tag.
 - Guide text and modal header colours no longer rely on fixed light backgrounds.
+
+### Removed
+
+- Unused `appdmg` and `macos-alias` packages. They were not used by any build, caused `npm install` to fail on Windows and Linux without `--force`, and carried two high-severity audit findings.
+- Unused front-end files: the module shims, import map, standalone Popper and Bootstrap ES module copies, empty tooltip setup, and an unreferenced version-tracking script.
 
 ## [0.0.4] - 2026-11-30
 

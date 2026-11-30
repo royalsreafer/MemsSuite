@@ -143,8 +143,12 @@ export class AnalysisReport {
         const id = faultId.replaceAll("_","-");
         const endpoint = `/static/templates/faults/${id}.html`;
 
+        // the title does not depend on the template, so show it even if the template fails to load
+        this._updateElementsInnerHTML(document.querySelectorAll(`.${faultId}.analysis-title`), fault.title);
+
         this._sendRequest('GET', endpoint)
-            .then(response => this._loadFaultPageResponse(fault, response));
+            .then(response => this._loadFaultPageResponse(fault, response))
+            .catch((error) => console.error(`unable to load fault page ${endpoint} (${error})`));
     }
 
     async _loadFaultPageResponse(fault, response) {
@@ -202,8 +206,8 @@ export class AnalysisReport {
         const response = await fetch(endpoint, init);
 
         if (!response.ok) {
-            let message = `${endpoint} failed with status ${response.status}`;
-            console.error(message);
+            // do not show an error page as report content
+            throw new Error(`${endpoint} failed with status ${response.status}`);
         }
 
         return await response.text();

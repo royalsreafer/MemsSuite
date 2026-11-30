@@ -222,7 +222,7 @@ export class ECUReader {
                     this._responseEventQueue.publish(ecuCommand.topic, ecuResponse);
                     return ecuResponse;
                 } else {
-                    return new Error(`_sendAndReceive command response do not match ${JSON.stringify(ecuResponse)}`);
+                    console.warn(`_sendAndReceive command response do not match ${JSON.stringify(ecuResponse)}`);
                 }
             })
             .catch((err) => {
@@ -246,7 +246,7 @@ export class ECUReader {
             console.debug(`queuing dataframe commands`);
             if (this._hasQueueSpace(this._dataframeCommands.length)) {
                 // queue a request for the dataframes
-                this._dataframeCommands.forEach(async ecuCommand => {
+                this._dataframeCommands.forEach(ecuCommand => {
                     let cmd = new ECUCommand(0, ecuCommand.topic, ecuCommand.command, ecuCommand.responseSize);
                     console.debug(`queuing dataframe request ${JSON.stringify(cmd)}`);
                     this.addCommandToSendQueue(cmd);
@@ -371,7 +371,7 @@ export class ECUReader {
                 this.addCommandToSendQueue(dataframeRequest, true);
             }
 
-            // increase the interval time, so heartbeats are sent at 1s intervals
+            // increase the interval time, so heartbeats are sent at 10s intervals
             interval = STANDARD_HEARTBEAT_REQUEST_INTERVAL;
         }
 
@@ -399,7 +399,7 @@ export class ECUReader {
 
     setDataframeInterval(interval) {
         if (interval < MAX_ECU_SERIAL_RW_INTERVAL) {
-            console.error(`dataframe request interval of ${this._dataframeRequestInterval}ms cannot be faster than ${MAX_ECU_SERIAL_RW_INTERVAL}ms`)
+            console.error(`dataframe request interval of ${interval}ms cannot be faster than ${MAX_ECU_SERIAL_RW_INTERVAL}ms`)
         } else {
             this._dataframeRequestInterval = interval;
             console.info(`dataframe request interval set to ${this._dataframeRequestInterval}ms`);

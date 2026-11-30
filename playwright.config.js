@@ -4,6 +4,8 @@ export default defineConfig({
     testDir: "e2e",
     testMatch: "**/*.e2e.js",
     reporter: "list",
+    forbidOnly: !!process.env.CI,
+    retries: process.env.CI ? 1 : 0,
     use: {
         baseURL: "http://127.0.0.1:4173",
     },

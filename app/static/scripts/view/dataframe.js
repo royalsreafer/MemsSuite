@@ -285,9 +285,8 @@ function updateDataframeMetrics(df) {
 function updateMetric(metric, value) {
     let elements = document.querySelectorAll(`.${metric}`);
     for (let i = 0; i < elements.length; i++) {
-        if (elements[i] !== undefined) {
-            elements[i].innerHTML = `${value}`;
-        }
+        // imported logs are untrusted text, so never parse values as HTML
+        elements[i].textContent = `${value}`;
     }
 }
 
@@ -316,11 +315,11 @@ function refreshStatus(entry) {
     let elements = document.querySelectorAll(`.${Identifier.ecuDataMetric}_${entry.id}`);
     for (let i = 0; i < elements.length; i++) {
         if (entry.state) {
-            elements[i].innerHTML = entry.on;
+            elements[i].textContent = entry.on;
             elements[i].classList.add("is-fault");
             elements[i].classList.remove("is-ok", "is-unknown");
         } else {
-            elements[i].innerHTML = entry.off;
+            elements[i].textContent = entry.off;
             elements[i].classList.add("is-ok");
             elements[i].classList.remove("is-fault", "is-unknown");
         }

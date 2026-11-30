@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeAll } from "@jest/globals"
+import { describe, it, expect, beforeAll, jest } from "@jest/globals"
 import {MemsBrowserSerialInterface} from "./mems-browser-serial.js";
+import {MEMS_KLineInitComplete, MEMS_KLineInitEcho, MEMS_KLineInitWakeup} from "./mems-1x/mems-commands.js";
 
 class SerialReaderMock {
     getReader() {
@@ -92,12 +93,32 @@ describe('connect to the serial port', () => {
     });
 });
 
+describe('MEMS 1.9 k-line initialisation', () => {
+    it('reads the wake-up and echo frames then completes with the command and size in the right order', async () => {
+        const kline = new MemsBrowserSerialInterface();
+        kline._kLineWakeup = jest.fn(async () => {});
+        kline.receiveFromSerial = jest.fn(async () => []);
+        kline.sendAndReceiveFromSerial = jest.fn(async () => []);
+
+        await expect(kline.kLineInitialisation()).resolves.toBe(true);
+
+        expect(kline.receiveFromSerial.mock.calls).toEqual([
+            [MEMS_KLineInitWakeup.command, MEMS_KLineInitWakeup.responseSize],
+            [MEMS_KLineInitEcho.command, MEMS_KLineInitEcho.responseSize],
+        ]);
+        expect(kline.sendAndReceiveFromSerial).toHaveBeenCalledWith(
+            MEMS_KLineInitComplete.command,
+            MEMS_KLineInitComplete.responseSize,
+        );
+    });
+});
+
 describe('send and receive date from the serial API ', () => {
-    it('should support the Web Serial API', async () => {
+    it('writes the command and returns the echoed response', async () => {
         await serial.connect();
-        serial.sendAndReceiveFromSerial(0x75, 1)
-            .then((result) => {
-                expect(result).toBe([0x75]);
-            }).catch(() => {});
+
+        const result = await serial.sendAndReceiveFromSerial(0x75, 1);
+
+        expect(result).toEqual([0x75]);
     });
 });

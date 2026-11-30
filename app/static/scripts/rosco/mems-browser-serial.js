@@ -1,6 +1,5 @@
 import * as Command from "./mems-1x/mems-commands.js";
 import {MemsSerialInterface} from "./mems-serial-interface.js";
-import {MEMS_KLineInitComplete, MEMS_KLineInitEcho, MEMS_KLineInitWakeup} from "./mems-1x/mems-commands.js";
 import {communicationDiagnostics} from "./mems-communication-diagnostics.js";
 
 export class MemsBrowserSerialInterface extends MemsSerialInterface {
@@ -212,13 +211,13 @@ export class MemsBrowserSerialInterface extends MemsSerialInterface {
         await this._kLineWakeup();
 
         // read kline initialisation echo of 0x00 0x00 0x00
-        await this.receiveFromSerial(Command.MEMS_KLineInitWakeup.responseSize, Command.MEMS_KLineInitWakeup.command);
+        await this.receiveFromSerial(Command.MEMS_KLineInitWakeup.command, Command.MEMS_KLineInitWakeup.responseSize);
 
         // receive echo response 0x55 0x76 0x83
-        await this.receiveFromSerial(Command.MEMS_KLineInitEcho.responseSize, Command.MEMS_KLineInitEcho.command);
+        await this.receiveFromSerial(Command.MEMS_KLineInitEcho.command, Command.MEMS_KLineInitEcho.responseSize);
 
         // invert 0x83 and send 0x7C
-        await this._serial.sendAndReceiveFromSerial(Command.MEMS_KLineInitComplete.command, Command.MEMS_KLineInitComplete.responseSize);
+        await this.sendAndReceiveFromSerial(Command.MEMS_KLineInitComplete.command, Command.MEMS_KLineInitComplete.responseSize);
 
         // expect response 0x7C 0xE9
         // TODO verify response

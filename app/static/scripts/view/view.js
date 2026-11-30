@@ -4,7 +4,8 @@ import {communicationDiagnostics} from "../rosco/mems-communication-diagnostics.
 
 export function showToast(message) {
     let alertText = window.document.getElementById(Identifier.alertToastTextId);
-    alertText.innerHTML = message;
+    // messages can include file names and error text, so they must never be parsed as HTML
+    alertText.textContent = message;
 
     let toast = new window.bootstrap.Toast(document.querySelector(`#${Identifier.alertToastId}`));
     toast.show();
@@ -17,7 +18,7 @@ export function showTab(tabId) {
 
 export function updateECUID(ecuId) {
     let ecuIdText = document.getElementById(Identifier.ecuId);
-    ecuIdText.innerHTML = `ECU ID: ${ecuId}`;
+    ecuIdText.textContent = `ECU ID: ${ecuId}`;
 }
 
 //

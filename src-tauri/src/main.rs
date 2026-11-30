@@ -2,7 +2,7 @@ use serialport::{ClearBuffer, DataBits, FlowControl, Parity, SerialPort, StopBit
 use std::{
     fs,
     io::{Read, Write},
-    path::Path,
+    path::{Path, PathBuf},
     sync::Mutex,
     thread,
     time::{Duration, Instant},
@@ -20,6 +20,8 @@ struct EcuConnection {
 #[derive(Default)]
 struct AppState {
     connection: Mutex<Option<EcuConnection>>,
+    // the only file the frontend may write is the one the user chose in the save dialog
+    approved_save_path: Mutex<Option<PathBuf>>,
 }
 
 #[derive(serde::Serialize)]
@@ -34,7 +36,10 @@ struct EcuStatus {
     connected: bool,
 }
 
-#[tauri::command]
+// Commands that talk to the serial port block for long periods (MEMS 1.9 wake-up alone takes
+// over two seconds). Plain commands run on the main thread and would freeze the window, so the
+// blocking ones are marked async to run on a worker thread.
+#[tauri::command(async)]
 fn get_available_ports() -> Result<AvailablePorts, String> {
     let ports = serialport::available_ports()
         .map_err(|error| format!("Unable to enumerate serial ports: {error}"))?
@@ -49,7 +54,7 @@ fn get_available_ports() -> Result<AvailablePorts, String> {
     Ok(AvailablePorts { ports })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn connect(
     state: State<'_, AppState>,
     port: String,
@@ -84,7 +89,7 @@ fn connect(
     Ok(EcuStatus { connected: true })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn disconnect(state: State<'_, AppState>) -> Result<EcuStatus, String> {
     let mut connection = state
         .connection
@@ -94,7 +99,7 @@ fn disconnect(state: State<'_, AppState>) -> Result<EcuStatus, String> {
     Ok(EcuStatus { connected: false })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn send_command(
     state: State<'_, AppState>,
     command: Vec<u8>,
@@ -168,24 +173,51 @@ fn send_command(
     Ok(response)
 }
 
-#[tauri::command]
-fn save_csv(path: String, contents: String) -> Result<(), String> {
+#[tauri::command(async)]
+fn save_csv(state: State<'_, AppState>, path: String, contents: String) -> Result<(), String> {
     let path = Path::new(&path);
     if path.extension().and_then(|extension| extension.to_str()) != Some("csv") {
         return Err("CSV files must use the .csv extension".to_string());
     }
+    take_approved_save_path(&state.approved_save_path, path)?;
 
     fs::write(path, contents).map_err(|error| format!("Unable to save CSV file: {error}"))
 }
 
 #[tauri::command]
-async fn choose_csv_save_path(default_name: String) -> Option<String> {
-    rfd::AsyncFileDialog::new()
+async fn choose_csv_save_path(
+    state: State<'_, AppState>,
+    default_name: String,
+) -> Result<Option<String>, String> {
+    let chosen = rfd::AsyncFileDialog::new()
         .add_filter("CSV files", &["csv"])
         .set_file_name(default_name)
         .save_file()
         .await
-        .map(|handle| handle.path().to_string_lossy().into_owned())
+        .map(|handle| handle.path().to_path_buf());
+
+    let mut approved = state
+        .approved_save_path
+        .lock()
+        .map_err(|_| "Save location state is unavailable".to_string())?;
+    *approved = chosen.clone();
+
+    Ok(chosen.map(|path| path.to_string_lossy().into_owned()))
+}
+
+// a chosen path can be used once, so the frontend cannot write to arbitrary locations
+fn take_approved_save_path(
+    approved: &Mutex<Option<PathBuf>>,
+    requested: &Path,
+) -> Result<(), String> {
+    let mut approved = approved
+        .lock()
+        .map_err(|_| "Save location state is unavailable".to_string())?;
+
+    match approved.take() {
+        Some(path) if path == requested => Ok(()),
+        _ => Err("Choose a save location before saving".to_string()),
+    }
 }
 
 fn normalize_port(mut port: String) -> String {
@@ -276,9 +308,25 @@ fn sleep_until(start: Instant, offset: Duration) {
     }
 }
 
+fn main() {
+    tauri::Builder::default()
+        .manage(AppState::default())
+        .invoke_handler(tauri::generate_handler![
+            get_available_ports,
+            connect,
+            disconnect,
+            send_command,
+            choose_csv_save_path,
+            save_csv
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running MemsSuite");
+}
+
 #[cfg(test)]
 mod tests {
-    use super::normalize_port;
+    use super::{normalize_port, take_approved_save_path};
+    use std::{path::PathBuf, sync::Mutex};
 
     #[test]
     fn strips_reader_prefixes() {
@@ -296,19 +344,28 @@ mod tests {
             "/dev/cu.usbserial-1"
         );
     }
-}
 
-fn main() {
-    tauri::Builder::default()
-        .manage(AppState::default())
-        .invoke_handler(tauri::generate_handler![
-            get_available_ports,
-            connect,
-            disconnect,
-            send_command,
-            choose_csv_save_path,
-            save_csv
-        ])
-        .run(tauri::generate_context!())
-        .expect("error while running MemsSuite");
+    #[test]
+    fn saves_only_to_the_chosen_path() {
+        let approved = Mutex::new(Some(PathBuf::from("log.csv")));
+
+        assert!(take_approved_save_path(&approved, &PathBuf::from("other.csv")).is_err());
+        // a rejected request still consumes the approval
+        assert!(take_approved_save_path(&approved, &PathBuf::from("log.csv")).is_err());
+    }
+
+    #[test]
+    fn a_chosen_path_can_only_be_used_once() {
+        let approved = Mutex::new(Some(PathBuf::from("log.csv")));
+
+        assert!(take_approved_save_path(&approved, &PathBuf::from("log.csv")).is_ok());
+        assert!(take_approved_save_path(&approved, &PathBuf::from("log.csv")).is_err());
+    }
+
+    #[test]
+    fn saving_without_choosing_a_path_is_rejected() {
+        let approved = Mutex::new(None);
+
+        assert!(take_approved_save_path(&approved, &PathBuf::from("log.csv")).is_err());
+    }
 }

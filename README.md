@@ -57,6 +57,7 @@ app/static/scripts/
   analysis/               Client-side analysis and fault rules
   rosco/                  ECU protocol and dataframe handling
   view/                   Dashboard, chart, import, and report UI
+e2e/                      Playwright browser tests
 Make.bat                  Windows Tauri build and launch script
 Makefile                  macOS Tauri build targets
 package.json              JavaScript test dependencies
