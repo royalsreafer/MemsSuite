@@ -304,6 +304,33 @@ header {
     box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
 }
 
+/* outline buttons default to muted greys that are hard to read on the dark header */
+[data-bs-theme="dark"] .header-controls .btn-outline-secondary {
+    --bs-btn-color: #e9ecef;
+    --bs-btn-border-color: #adb5bd;
+    --bs-btn-hover-color: #212529;
+    --bs-btn-hover-bg: #e9ecef;
+    --bs-btn-hover-border-color: #e9ecef;
+    --bs-btn-active-color: #212529;
+    --bs-btn-active-bg: #e9ecef;
+    --bs-btn-active-border-color: #e9ecef;
+    --bs-btn-disabled-color: #adb5bd;
+    --bs-btn-disabled-border-color: #6c757d;
+}
+
+[data-bs-theme="dark"] .header-controls .btn-outline-primary {
+    --bs-btn-color: #6ea8fe;
+    --bs-btn-border-color: #6ea8fe;
+    --bs-btn-hover-color: #0a1f44;
+    --bs-btn-hover-bg: #6ea8fe;
+    --bs-btn-hover-border-color: #6ea8fe;
+    --bs-btn-active-color: #0a1f44;
+    --bs-btn-active-bg: #6ea8fe;
+    --bs-btn-active-border-color: #6ea8fe;
+    --bs-btn-disabled-color: #6ea8fe;
+    --bs-btn-disabled-border-color: #3d6fb8;
+}
+
 [data-bs-theme="dark"] .page-footer {
     box-shadow: 0 -.25rem .75rem rgba(0, 0, 0, .35);
 }
