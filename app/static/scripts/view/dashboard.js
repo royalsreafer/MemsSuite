@@ -264,20 +264,64 @@ function getGaugeStatus(definition, value, faulty) {
         : {label: "Outside expected range", className: "is-outside"};
 }
 
-function updateGauge(gauge, value, faulty, animate) {
+const activeTweens = new Map();
+let tweenFrame = 0;
+
+function setGaugeValue(instance, value) {
+    instance.options.animation = false;
+    instance.value = value;
+}
+
+function stepTweens(now) {
+    tweenFrame = 0;
+    activeTweens.forEach((tween, instance) => {
+        const progress = Math.min(1, (now - tween.start) / tween.duration);
+        const eased = 1 - (1 - progress) ** 3;
+        setGaugeValue(instance, tween.from + (tween.to - tween.from) * eased);
+        if (progress >= 1) {
+            activeTweens.delete(instance);
+        }
+    });
+    if (activeTweens.size > 0) {
+        tweenFrame = requestAnimationFrame(stepTweens);
+    }
+}
+
+// the library retargets badly mid-animation, so replay eases each gauge itself from its current value
+function tweenGauge(instance, target, duration) {
+    instance.animation.cancel();
+    activeTweens.set(instance, {
+        from: instance.options.value,
+        to: target,
+        start: performance.now(),
+        duration,
+    });
+    if (tweenFrame === 0) {
+        tweenFrame = requestAnimationFrame(stepTweens);
+    }
+}
+
+// tweenMs: null for live data (library animation); a number for replay, where 0 snaps and >0 eases over that many ms
+function updateGauge(gauge, value, faulty, tweenMs) {
     if (typeof value !== "number" || !Number.isFinite(value)) {
         return;
     }
 
     const {definition, instance, statusElement} = gauge;
     const status = getGaugeStatus(definition, value, faulty);
-    // the gauge library keeps a stale target if a value arrives mid-animation, so replay frames are drawn without animation
-    if (!animate) {
+    const target = definition.displayValue ? definition.displayValue(value) : value;
+    if (tweenMs === null) {
+        activeTweens.delete(instance);
+        instance.options.animation = true;
+        instance.value = target;
+    } else if (tweenMs > 0) {
+        tweenGauge(instance, target, tweenMs);
+    } else {
+        activeTweens.delete(instance);
         instance.animation.cancel();
         delete instance._value;
+        setGaugeValue(instance, target);
     }
-    instance.options.animation = animate;
-    instance.value = definition.displayValue ? definition.displayValue(value) : value;
     statusElement.textContent = status.label;
     statusElement.className = `gauge-status ${status.className}`;
 }
@@ -340,13 +384,13 @@ export function initialise() {
     });
 }
 
-export function update(df, faults = {}, status = undefined, animate = true) {
+export function update(df, faults = {}, status = undefined, tweenMs = null) {
     Object.entries(df).forEach(([metric, value]) => {
         const gauge = gauges.get(metric);
         if (gauge !== undefined) {
             const faultKeys = gauge.definition.faultKeys || [];
             const faulty = faults[metric] === true || faultKeys.some((key) => faults[key] === true);
-            updateGauge(gauge, value, faulty, animate);
+            updateGauge(gauge, value, faulty, tweenMs);
         }
     });
 

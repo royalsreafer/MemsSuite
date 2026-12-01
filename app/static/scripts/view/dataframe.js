@@ -102,6 +102,7 @@ export function importDataframes(csv) {
 
     analysisReport.updateFaultPill();
     View.setButtonsWhenDataHasBeenLogged();
+    renderReplayConditionBar();
     // show the first frame, matching the replay position, rather than the end of the log
     renderReplayFrame();
     if (document.getElementById("nav-analysis-tab")?.classList.contains("active")) {
@@ -172,12 +173,17 @@ function scheduleReplayFrame() {
             return;
         }
 
-        renderReplayFrame();
+        renderReplayFrame(replayIntervalMs());
         scheduleReplayFrame();
-    }, 250 / replaySpeed);
+    }, replayIntervalMs());
 }
 
-function renderReplayFrame() {
+function replayIntervalMs() {
+    return 250 / replaySpeed;
+}
+
+// gauges ease towards the frame over tweenMs so playback flows between frames; 0 snaps (seek, import, start)
+function renderReplayFrame(tweenMs = 0) {
     const dataframe = dataframeLog.dataframes[replayIndex];
     const status = replayStatuses[replayIndex];
     if (dataframe === undefined) {
@@ -188,9 +194,9 @@ function renderReplayFrame() {
     if (status !== undefined) {
         updateState(dataframe, status);
         colouriseFaults(status.operationalFaults);
-        Dashboard.update(dataframe, status.operationalFaults, status, false);
+        Dashboard.update(dataframe, status.operationalFaults, status, tweenMs);
     } else {
-        Dashboard.update(dataframe, {}, undefined, false);
+        Dashboard.update(dataframe, {}, undefined, tweenMs);
     }
     updateReplayPosition(dataframe, status);
     updateReplayControls();
@@ -200,8 +206,6 @@ function updateReplayControls() {
     const toggle = document.getElementById("replay-toggle-button");
     const progress = document.getElementById("replay-progress");
     const position = document.getElementById("replay-position");
-    const conditionBar = document.getElementById("replay-condition-bar");
-    const summary = document.getElementById("replay-condition-summary");
     const frameCount = dataframeLog.dataframes.length;
     document.querySelector(".dashboard-replay")?.classList.toggle("is-empty", frameCount === 0);
 
@@ -217,7 +221,14 @@ function updateReplayControls() {
         const condition = status?.condition || "normal";
         position.textContent = `Frame ${replayIndex + 1} of ${frameCount} · ${condition}`;
     }
-    if (summary !== null && frameCount > 0) {
+}
+
+// built once per import: rebuilding the markers and counts on every frame scales with log length and janks playback
+function renderReplayConditionBar() {
+    const conditionBar = document.getElementById("replay-condition-bar");
+    const summary = document.getElementById("replay-condition-summary");
+
+    if (summary !== null) {
         const counts = replayStatuses.reduce((result, status) => {
             const condition = status?.condition || "normal";
             result[condition]++;
@@ -226,15 +237,16 @@ function updateReplayControls() {
         summary.textContent = `Normal: ${counts.normal} · Warnings: ${counts.warning} · Faults: ${counts.fault}`;
     }
     if (conditionBar !== null) {
-        conditionBar.replaceChildren();
+        const fragment = document.createDocumentFragment();
         replayStatuses.forEach((status, index) => {
             const marker = document.createElement("button");
             marker.type = "button";
             marker.className = `replay-condition-marker ${status?.condition || "normal"}`;
             marker.title = `Frame ${index + 1}: ${status?.condition || "normal"}`;
             marker.addEventListener("click", () => seekReplay(index));
-            conditionBar.appendChild(marker);
+            fragment.appendChild(marker);
         });
+        conditionBar.replaceChildren(fragment);
     }
 }
 
