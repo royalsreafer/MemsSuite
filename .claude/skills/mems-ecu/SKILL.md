@@ -23,9 +23,7 @@ Notable `0x80` decodings: RPM = bytes 1–2 big-endian; temperatures = byte − 
 
 Notable `0x7D` decodings: throttle angle = byte × 0.6; AFR = byte / 10; lambda = byte × 5 (mV); LTFT = byte − 128; STFT = byte − 100; ignition advance offset = byte − 48.
 
-Known questionable decodings (confirm before relying on them):
-- `_80x0A_IdleSwitch` masks with `0x00001000` (hex, i.e. 4096), which is always 0 for a byte; bit 3 would be `0x08`.
-- `_80x13_IdleSpeedDeviation` combines byte `0x13` with decimal index `14` (`0x0E`); `0x14` was probably intended.
+Notable flags: `_80x0A_IdleSwitch` is bit 4 (`0x10`) of byte `0x0A` as a 0/1 number, set when the throttle is closed (or, without a switch fitted, when the ECU calculates it is closed); `_80x13_IdleSpeedDeviation` is bytes `0x13`–`0x14` big-endian. Both were decoded wrongly up to 0.1.0; `mems-dataframe.test.js` decodes raw frames to pin the offsets, so extend it when changing a decoding.
 
 **TODO (expert):** meaning and units of `_7Dx07_LambdaFrequency`, `_7Dx08_LambdaDutycycle`, `_7Dx09_LambdaStatus` values, `_7Dx13_IdleSpeedOffset`, and differences between 1.3, 1.6 and 1.9 frames.
 

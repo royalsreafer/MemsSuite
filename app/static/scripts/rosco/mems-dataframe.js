@@ -37,7 +37,7 @@ export class Dataframe80 {
         this._80x07_ManifoldAbsolutePressure = 1;
         this._80x08_BatteryVoltage = 0;
         this._80x09_ThrottlePotSensor = 0.0;
-        this._80x0A_IdleSwitch = false;
+        this._80x0A_IdleSwitch = 0;
         this._80x0B_AirconSwitch = false;
         this._80x0C_ParkNeutralSwitch = false;
         this._80x0F_IdleSetPoint = 0;
@@ -68,14 +68,15 @@ export class Dataframe80 {
         this._80x08_BatteryVoltage = ecuResponse80Data[8] / 10;
         this._80x09_ThrottlePotSensor = ecuResponse80Data[9] * 0.02;  // 0.02V per LSB
         this._80x09_ThrottlePotSensor = roundDecimalPlaces(this._80x09_ThrottlePotSensor);
-        this._80x0A_IdleSwitch = (ecuResponse80Data[0x0a] & 0x00001000) >> 3;
+        // bit 4 is set when the throttle is closed (switch fitted) or the ECU has calculated it is closed
+        this._80x0A_IdleSwitch = (ecuResponse80Data[0x0a] & 0x10) >> 4;
         this._80x0B_AirconSwitch = ecuResponse80Data[0x0b] > 0;
         this._80x0C_ParkNeutralSwitch = ecuResponse80Data[0x0c] > 0;
         this._80x0F_IdleSetPoint = ecuResponse80Data[0x0f] * 6.1;
         this._80x0F_IdleSetPoint = roundDecimalPlaces(this._80x0F_IdleSetPoint);
         this._80x10_IdleHot = ecuResponse80Data[0x10];
         this._80x12_IACPosition = ecuResponse80Data[0x12];
-        this._80x13_IdleSpeedDeviation = (ecuResponse80Data[0x13] << 8) + ecuResponse80Data[14];
+        this._80x13_IdleSpeedDeviation = (ecuResponse80Data[0x13] << 8) + ecuResponse80Data[0x14];
         this._80x15_IgnitionAdvanceOffset = ecuResponse80Data[0x15];
         this._80x16_IgnitionAdvance = (ecuResponse80Data[0x16] / 2) - 24;
         this._80x17_CoilTime = ((ecuResponse80Data[0x17] << 8) + ecuResponse80Data[0x18]) * 0.002;

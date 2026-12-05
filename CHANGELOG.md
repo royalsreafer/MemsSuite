@@ -16,6 +16,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - GitHub Release notes are taken from this changelog instead of being generated from commit titles.
 - Release builds install a prebuilt Tauri CLI instead of compiling it, and CI caches Rust builds, so both finish faster.
 
+### Fixed
+
+- The idle switch (ECU data, Charts) always showed 0. It now reads the closed-throttle bit the ECU reports.
+- Idle speed deviation was built from the wrong byte, mixing in the fuel pump and throttle pot fault flags. It now reads the correct value from the ECU.
+
 ## [0.1.0] - 2026-12-05
 ### Changed
 
