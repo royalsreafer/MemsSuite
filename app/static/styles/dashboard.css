@@ -104,13 +104,13 @@
 
 .replay-condition-bar {
     display: flex;
-    gap: 1px;
     height: .65rem;
     margin-top: .25rem;
+    overflow: hidden;
 }
 
 .replay-condition-marker {
-    min-width: 2px;
+    min-width: 0;
     flex: 1 1 0;
     padding: 0;
     border: 0;
@@ -128,7 +128,7 @@
 .replay-condition-marker:focus,
 .replay-condition-marker:hover {
     outline: 2px solid var(--bs-emphasis-color);
-    outline-offset: 1px;
+    outline-offset: -2px;
 }
 
 .dashboard-gauges {

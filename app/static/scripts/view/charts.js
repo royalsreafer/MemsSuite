@@ -16,6 +16,8 @@ const faulty = (ctx, value) => ctx.p0.parsed.y > 0 ? value : undefined;
 var faultsArray = {}
 let firstChartTime;
 let chartViewOffset = 0;
+// replay pins the sparks to the frame being shown; undefined follows the newest data, as in a live session
+let sparkViewEnd;
 let chartHistorySlider;
 let chartHistoryPosition;
 
@@ -64,6 +66,7 @@ export function resetChartTime() {
 }
 
 export function resetChartHistory() {
+    sparkViewEnd = undefined;
     charts.forEach((chart) => {
         if (chart._history !== undefined) {
             chart._history.labels = [];
@@ -115,13 +118,26 @@ function updateChartNavigation(maxOffset) {
     }
 }
 
+function isSpark(chart) {
+    return chart.canvas.classList.contains(Identifier.ecuDataSpark);
+}
+
 function renderChartWindow(chart) {
     if (chart._history === undefined) {
         return;
     }
 
-    const end = Math.max(0, chart._history.labels.length - chartViewOffset);
-    const start = Math.max(0, end - chartLength);
+    const historyLength = chart._history.labels.length;
+    let end;
+    let length;
+    if (isSpark(chart)) {
+        end = sparkViewEnd === undefined ? historyLength : Math.min(historyLength, sparkViewEnd);
+        length = sparkLength;
+    } else {
+        end = Math.max(0, historyLength - chartViewOffset);
+        length = chartLength;
+    }
+    const start = Math.max(0, end - length);
 
     chart.data.labels = chart._history.labels.slice(start, end);
     chart.data.datasets[0].data = chart._history.data.slice(start, end);
@@ -272,8 +288,21 @@ export function createSparks() {
     }
 }
 
+// show the spark history leading up to a replayed frame (an index into the imported log)
+export function showSparksAt(index) {
+    sparkViewEnd = index + 1;
+    charts.forEach((chart) => {
+        if (isSpark(chart)) {
+            renderChartWindow(chart);
+            chart.update("none");
+        }
+    });
+}
+
 export function updateCharts(df, chartFaults, render = true) {
     if (render) {
+        // live data: sparks go back to following the newest frame
+        sparkViewEnd = undefined;
         console.debug(`start chart at ${new Date().getTime()}`);
     }
     let time = df[Identifier.ecuDataTimeMetric80];

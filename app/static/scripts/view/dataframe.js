@@ -198,6 +198,7 @@ function renderReplayFrame(tweenMs = 0) {
     } else {
         Dashboard.update(dataframe, {}, undefined, tweenMs);
     }
+    Chart.showSparksAt(replayIndex);
     updateReplayPosition(dataframe, status);
     updateReplayControls();
 }
@@ -237,17 +238,44 @@ function renderReplayConditionBar() {
         summary.textContent = `Normal: ${counts.normal} · Warnings: ${counts.warning} · Faults: ${counts.fault}`;
     }
     if (conditionBar !== null) {
+        // one segment per run of frames with the same condition, sized by its frame count, so the bar fits any log length
         const fragment = document.createDocumentFragment();
-        replayStatuses.forEach((status, index) => {
+        conditionRuns(replayStatuses).forEach(({condition, start, count}) => {
             const marker = document.createElement("button");
             marker.type = "button";
-            marker.className = `replay-condition-marker ${status?.condition || "normal"}`;
-            marker.title = `Frame ${index + 1}: ${status?.condition || "normal"}`;
-            marker.addEventListener("click", () => seekReplay(index));
+            marker.className = `replay-condition-marker ${condition}`;
+            marker.style.flexGrow = String(count);
+            const end = start + count;
+            marker.title = count === 1 ? `Frame ${end}: ${condition}` : `Frames ${start + 1}–${end}: ${condition}`;
+            marker.addEventListener("click", (event) => seekReplay(start + frameOffsetInRun(event, marker, count)));
             fragment.appendChild(marker);
         });
         conditionBar.replaceChildren(fragment);
     }
+}
+
+export function conditionRuns(statuses) {
+    const runs = [];
+    statuses.forEach((status, index) => {
+        const condition = status?.condition || "normal";
+        const last = runs.at(-1);
+        if (last !== undefined && last.condition === condition) {
+            last.count++;
+        } else {
+            runs.push({condition, start: index, count: 1});
+        }
+    });
+    return runs;
+}
+
+// a pointer click seeks to the frame under the pointer; keyboard activation (no pointer position) seeks to the run's first frame
+function frameOffsetInRun(event, marker, count) {
+    const rect = marker.getBoundingClientRect();
+    if (event.detail === 0 || rect.width <= 0) {
+        return 0;
+    }
+    const fraction = (event.clientX - rect.left) / rect.width;
+    return Math.max(0, Math.min(count - 1, Math.floor(fraction * count)));
 }
 
 function updateReplayPosition(dataframe, status) {

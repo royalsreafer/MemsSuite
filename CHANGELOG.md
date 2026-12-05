@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+
+- During log replay, the small history charts under the dashboard gauges now follow the replayed frame, showing the readings leading up to it, instead of always showing the end of the log. Live data still shows the newest readings.
+
+### Fixed
+
+- The log replay condition bar no longer runs off the side of the screen for long logs. Consecutive frames with the same condition are drawn as one segment, so the bar always fits, and clicking it still jumps to the frame under the pointer.
 
 ## [0.1.1] - 2026-12-05
 ### Added
