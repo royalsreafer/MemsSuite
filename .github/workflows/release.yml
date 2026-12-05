@@ -135,20 +135,21 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      # not dist/: the checkout (needed for CHANGELOG.md) has tracked files there that must not be published
       - name: Download packages
         uses: actions/download-artifact@v8
         with:
-          path: dist
+          path: release-assets
           merge-multiple: true
 
       - name: Write checksums
-        working-directory: dist
+        working-directory: release-assets
         run: sha256sum * > SHA256SUMS
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: dist/*
+          subject-path: release-assets/*
 
       - name: Extract release notes from the changelog
         env:
@@ -177,4 +178,4 @@ jobs:
           else
             notes=(--generate-notes)
           fi
-          gh release create "$RELEASE_TAG" dist/* --title "$RELEASE_TAG" "${notes[@]}"
+          gh release create "$RELEASE_TAG" release-assets/* --title "$RELEASE_TAG" "${notes[@]}"

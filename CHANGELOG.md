@@ -12,6 +12,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- GitHub Releases no longer include stray files from the old MemsFCR packaging (`dmgspec.json`, icons and plists) alongside the packages, as happened in 0.1.1.
 - The log replay condition bar no longer runs off the side of the screen for long logs. Consecutive frames with the same condition are drawn as one segment, so the bar always fits, and clicking it still jumps to the frame under the pointer.
 
 ## [0.1.1] - 2026-12-05
