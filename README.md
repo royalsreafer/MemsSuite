@@ -117,7 +117,7 @@ GitHub Actions runs automatically for:
 
 - Pull requests targeting `main`.
 - Pushes to `main`.
-- Release tags matching `v*.*.*`, such as `v0.0.5`.
+- Release tags matching `v*.*.*`, such as `v0.1.0`.
 
 Pull requests and `main` pushes run Rust formatting, tests, builds, JavaScript syntax checks, and Jest. A version tag builds and publishes a Windows ZIP (executable and MSI), macOS DMGs for Apple Silicon and Intel, and Linux x86-64 Debian and AppImage packages to a GitHub Release. All builds must succeed before the release is published. The Linux packages are built on Ubuntu 22.04; older distributions may not be compatible.
 

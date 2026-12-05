@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-05
+### Changed
+
+- Log replay is smoother: gauges now ease between frames during playback instead of jumping, while seeking, importing and starting playback still snap straight to the frame.
+- The replay condition bar and its Normal, Warnings and Faults summary are built once when a log is imported rather than on every frame, so playback of long logs no longer stutters.
+
+### Fixed
+
+- Outline buttons in the header (such as Connect, Disconnect, Pause and the session and log buttons) are now readable in the dark theme.
+
 ## [0.0.5] - 2026-12-01
 ### Added
 
@@ -74,7 +84,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 - Added circuit and sensor status gauges to the live dashboard.
 
-[unreleased]: https://github.com/royalsreafer/MemsSuite/compare/v0.0.5...HEAD
+[unreleased]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/royalsreafer/MemsSuite/compare/v0.0.5...v0.1.0
 [0.0.5]: https://github.com/royalsreafer/MemsSuite/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/royalsreafer/MemsSuite/releases/tag/v0.0.4
 [0.0.3]: https://github.com/royalsreafer/MemsSuite/releases/tag/v0.0.3
