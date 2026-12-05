@@ -6,9 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.1.2] - 2026-12-05
 ### Changed
 
 - During log replay, the small history charts under the dashboard gauges now follow the replayed frame, showing the readings leading up to it, instead of always showing the end of the log. Live data still shows the newest readings.
+- Updated the GitHub Actions used for builds and releases to their current major versions, and the test tooling to Jest 30 and Playwright 1.65.2; removed unused test dependencies.
 
 ### Fixed
 
@@ -108,7 +111,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 - Added circuit and sensor status gauges to the live dashboard.
 
-[unreleased]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.1...HEAD
+[unreleased]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/royalsreafer/MemsSuite/compare/v0.0.5...v0.1.0
 [0.0.5]: https://github.com/royalsreafer/MemsSuite/compare/v0.0.4...v0.0.5
