@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+
+- Each GitHub Release now includes a `SHA256SUMS` file and a build provenance attestation for every package, so downloads can be verified.
+- Dependabot keeps npm, Cargo and GitHub Actions dependencies up to date.
+
+### Changed
+
+- GitHub Release notes are taken from this changelog instead of being generated from commit titles.
+- Release builds install a prebuilt Tauri CLI instead of compiling it, and CI caches Rust builds, so both finish faster.
 
 ## [0.1.0] - 2026-12-05
 ### Changed
