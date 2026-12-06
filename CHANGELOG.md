@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+
+- Adaptive gauge ranges: the expected range on each gauge now follows the engine's condition instead of assuming a warm idle. A cold engine is expected to idle faster with the IAC valve further open (warm-up enrichment), falling as the coolant warms; manifold pressure and battery voltage have their own expectations with the engine off; ignition advance distinguishes idle from overrun and open throttle; air-fuel ratio allows the richer mixture of open loop; and gauges with nothing meaningful to expect, such as engine speed with the engine stopped, say so instead of reporting "outside expected range". The gauge status names the condition it was judged against, and the replay condition bar uses the same ranges.
+- An **Adaptive ranges** switch on the dashboard turns this off to return to the fixed warm-engine ranges. The choice is remembered.
+
+### Changed
+
+- The ignition advance gauge now reads up to 40° so overrun and open-throttle timing stays on the scale.
 
 ## [0.1.3] - 2026-12-06
 ### Fixed

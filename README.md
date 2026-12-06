@@ -11,7 +11,7 @@ The project is the successor to the original MemsFCR diagnostic application.
 - Connects to supported Rover MEMS ECUs over a serial diagnostic cable.
 - Displays ECU sensor and operating values.
 - Reports potential sensor, idle, lambda/O2, battery, MAP, IAC, and other faults.
-- Provides a native dashboard with current-value gauges, min/max limits, and expected operating ranges.
+- Provides a native dashboard with current-value gauges, min/max limits, and expected operating ranges that adapt to the engine's condition (for example, a higher idle speed while the engine is cold).
 - Shows live charts with elapsed time, fault highlighting, and historical scrolling.
 - Exports ECU data as CSV.
 - Displays live communication health in the footer, including a status LED, frame timing, timeouts, incomplete responses, and gaps.
@@ -27,6 +27,14 @@ Analysis results are indications based on recorded ECU values and thresholds. Th
 MemsSuite keeps the familiar diagnostic concepts from the original application but provides a browser-based interface and a different workflow:
 
 - **Dashboard gauges:** The Dashboard uses radial gauges for RPM, MAP, throttle position, IAC position, battery voltage, coolant and intake-air temperature, lambda voltage, fuel trims, air-fuel ratio, and ignition advance. Gauge scales, coloured operating bands, status LEDs, and hover guidance make the current reading easier to interpret.
+- **Adaptive ranges:** The green band on a gauge shows the range expected for the engine's current condition, and the status below the gauge names that condition, for example *Within expected range · idle at 11 °C*.
+  - **Engine speed and IAC position:** a cold engine is expected to idle faster with the IAC valve further open (warm-up enrichment). The expected range falls as the coolant warms, reaching the normal warm idle range at operating temperature.
+  - **Manifold pressure and battery voltage:** have their own expected ranges with the engine off.
+  - **Ignition advance:** is judged differently at idle than on overrun or with the throttle open.
+  - **Air-fuel ratio:** allows the richer mixture the ECU runs before closed loop.
+  - **No expected range:** a gauge with nothing meaningful to expect, such as engine speed with the engine stopped, shows *No expected range* instead of a warning.
+  - **Turning them off:** use the **Adaptive ranges** switch at the top of the Dashboard to return to fixed warm-engine ranges; the choice is remembered. The replay condition bar uses the same ranges.
+  - **Where the values come from:** the cold-engine values were derived from a MEMS 1.6 cold-start log and are guidance rather than factory specifications. Fault detection on the Analysis tab uses its own rules and is not affected by this setting.
 - **CSV replay:** Use **Download Log** to save ECU data and **Import Log** to replay a CSV without connecting to an ECU. Replay runs through the same analysis, fault reporting, dashboard gauges, and charts used for live data.
 - **Charts and history:** Charts use elapsed time starting at zero, retain the imported history, show fault overlays and condition explanations, and support scrolling through older time windows.
 - **Browser and local operation:** The hosted application uses browser serial communication; the Tauri desktop application uses native Rust serial transport.

@@ -1,4 +1,13 @@
 import {getCurrentTheme, THEME_CHANGE_EVENT} from "./theme.js";
+import {
+    GAUGE_RANGES_CHANGE_EVENT,
+    isInRanges,
+    readAdaptivePreference,
+    resolveExpectation,
+    saveAdaptivePreference,
+    setAdaptiveRanges,
+    isAdaptiveRanges,
+} from "./gauge-expectations.js";
 
 const gaugeBorders = {
     light: {colorBorderOuter: "#fafafa", colorBorderOuterEnd: "#cdcdcd"},
@@ -13,13 +22,14 @@ const gaugeDefinitions = [
         faultKeys: ["_80x19_CrankshaftPositionSensor"],
         title: "Engine speed",
         units: "RPM",
-        tooltip: "Measured by the crankshaft sensor.\nExpected warm idle: 800-1,250 RPM.\nUnusually high or missing RPM can indicate an engine or crankshaft-sensor problem.",
+        tooltip: "Measured by the crankshaft sensor.\nExpected warm idle: 800-1,250 RPM. With adaptive ranges, the expected idle follows coolant temperature: higher while the engine is cold (warm-up enrichment), falling as it warms.\nUnusually high or missing RPM can indicate an engine or crankshaft-sensor problem.",
         min: 0,
         max: 6000,
         majorTicks: ["0", "1000", "2000", "3000", "4000", "5000", "6000"],
         expected: "Idle: 800-1,250",
         ranges: [{min: 800, max: 1250}],
         highlights: [{from: 800, to: 1250, color: "rgba(26,174,24,.7)"}, {from: 5000, to: 5500, color: "rgba(248,182,69,.8)"}, {from: 5500, to: 6000, color: "rgba(225,7,23,.8)"}],
+        bandHighlights: [{from: 5000, to: 5500, color: "rgba(248,182,69,.8)"}, {from: 5500, to: 6000, color: "rgba(225,7,23,.8)"}],
         decimals: 0,
     },
     {
@@ -34,6 +44,7 @@ const gaugeDefinitions = [
         expected: "Idle: 30-45",
         ranges: [{min: 30, max: 45}],
         highlights: [{from: 0, to: 10, color: "rgba(225,7,23,.8)"}, {from: 30, to: 45, color: "rgba(26,174,24,.8)"}, {from: 100, to: 160, color: "rgba(150,184,255,.8)"}, {from: 160, to: 180, color: "rgba(248,182,69,.8)"}, {from: 180, to: 200, color: "rgba(225,7,23,.8)"}],
+        bandHighlights: [{from: 0, to: 10, color: "rgba(225,7,23,.8)"}, {from: 106, to: 160, color: "rgba(150,184,255,.8)"}, {from: 160, to: 180, color: "rgba(248,182,69,.8)"}, {from: 180, to: 200, color: "rgba(225,7,23,.8)"}],
         decimals: 0,
     },
     {
@@ -57,13 +68,14 @@ const gaugeDefinitions = [
         metric: "_80x12_IACPosition",
         title: "IAC position",
         units: "steps",
-        tooltip: "Controls idle airflow through the IAC stepper motor.\nExpected warm idle: 30-55 steps.\nValues near the upper limit indicate limited correction range.",
+        tooltip: "Controls idle airflow through the IAC stepper motor.\nExpected warm idle: 30-55 steps. With adaptive ranges, the expected position follows coolant temperature: further open while the engine is cold.\nValues near the upper limit indicate limited correction range.",
         min: 0,
         max: 200,
         majorTicks: ["0", "20", "40", "60", "80", "100", "120", "140", "160", "180", "200"],
         expected: "Warm idle: 30-55",
         ranges: [{min: 30, max: 55}],
         highlights: [{from: 30, to: 55, color: "rgba(26,174,24,.8)"}, {from: 180, to: 200, color: "rgba(225,7,23,.8)"}],
+        bandHighlights: [{from: 180, to: 200, color: "rgba(225,7,23,.8)"}],
         decimals: 0,
     },
     {
@@ -93,6 +105,7 @@ const gaugeDefinitions = [
         expected: "Charging: 12.5-14.5",
         ranges: [{min: 12.5, max: 14.5}],
         highlights: [{from: 11, to: 12.5, color: "rgba(225,7,23,.8)"}, {from: 12.5, to: 13, color: "rgba(248,182,69,.8)"}, {from: 13, to: 14.5, color: "rgba(26,174,24,.8)"}, {from: 15, to: 16, color: "rgba(225,7,23,.8)"}],
+        bandHighlights: [{from: 11, to: 12, color: "rgba(225,7,23,.8)"}, {from: 15, to: 16, color: "rgba(225,7,23,.8)"}],
         decimals: 1,
     },
     {
@@ -179,6 +192,7 @@ const gaugeDefinitions = [
         expected: "Stoichiometric: 13.5-16.5",
         ranges: [{min: 13.5, max: 16.5}],
         highlights: [{from: 10, to: 11, color: "rgba(225,7,23,.8)"}, {from: 11, to: 12, color: "rgba(248,182,69,.8)"}, {from: 13.5, to: 16.5, color: "rgba(26,174,24,.8)"}, {from: 18, to: 19, color: "rgba(248,182,69,.8)"}, {from: 19, to: 20, color: "rgba(225,7,23,.8)"}],
+        bandHighlights: [{from: 10, to: 11, color: "rgba(225,7,23,.8)"}, {from: 18, to: 19, color: "rgba(248,182,69,.8)"}, {from: 19, to: 20, color: "rgba(225,7,23,.8)"}],
         decimals: 1,
     },
     {
@@ -186,13 +200,14 @@ const gaugeDefinitions = [
         metric: "_80x16_IgnitionAdvance",
         title: "Ignition advance",
         units: "°",
-        tooltip: "Timing angle used by the ECU.\nTypical highlighted range: 8-12° under the conditions represented by this gauge.",
+        tooltip: "Timing angle used by the ECU.\nTypical highlighted range: 8-12° under the conditions represented by this gauge. With adaptive ranges, the expected range depends on whether the engine is idling or the throttle is open or overrunning, when the ECU advances the timing further.",
         min: 0,
-        max: 20,
-        majorTicks: ["0", "5", "10", "15", "20"],
+        max: 40,
+        majorTicks: ["0", "5", "10", "15", "20", "25", "30", "35", "40"],
         expected: "Typical: 8-12°",
         ranges: [{min: 8, max: 12}],
         highlights: [{from: 0, to: 5, color: "rgba(225,7,23,.8)"}, {from: 8, to: 12, color: "rgba(26,174,24,.8)"}, {from: 15, to: 20, color: "rgba(225,7,23,.8)"}],
+        bandHighlights: [{from: 0, to: 5, color: "rgba(225,7,23,.8)"}, {from: 35, to: 40, color: "rgba(225,7,23,.8)"}],
         decimals: 0,
     },
 ];
@@ -244,24 +259,67 @@ const gaugeStyle = {
     animatedValue: true,
 };
 
+const EXPECTED_BAND_COLOR = "rgba(26,174,24,.8)";
+// a warm idle, used to draw the expected bands before any data arrives
+const NOMINAL_WARM_IDLE = {
+    _80x01_EngineRPM: 900,
+    _80x03_CoolantTemp: 85,
+    _80x07_ManifoldAbsolutePressure: 35,
+    _80x08_BatteryVoltage: 13.8,
+    _80x09_ThrottlePotSensor: 0.6,
+    _7Dx0A_ClosedLoop: true,
+};
+
 let gauges = new Map();
+let lastFrame;
 
 function formatValue(value, decimals) {
     return Number(value).toFixed(decimals);
 }
 
-function getGaugeStatus(definition, value, faulty) {
+function getGaugeStatus(expectation, value, faulty) {
     if (faulty) {
         return {label: "Potential fault", className: "is-fault"};
     }
 
-    const inExpectedRange = definition.ranges.some((range) =>
-        value >= range.min && value <= range.max
-    );
+    const condition = expectation.label === undefined ? "" : ` · ${expectation.label}`;
+    if (expectation.ranges === null) {
+        return {label: `No expected range${condition}`, className: "is-unknown"};
+    }
 
-    return inExpectedRange
-        ? {label: "Within expected range", className: "is-expected"}
-        : {label: "Outside expected range", className: "is-outside"};
+    return isInRanges(expectation.ranges, value)
+        ? {label: `Within expected range${condition}`, className: "is-expected"}
+        : {label: `Outside expected range${condition}`, className: "is-outside"};
+}
+
+function usesAdaptiveBand(definition) {
+    return isAdaptiveRanges() && definition.bandHighlights !== undefined;
+}
+
+function gaugeHighlights(definition, expectation) {
+    if (!usesAdaptiveBand(definition)) {
+        return definition.highlights;
+    }
+    const expectedBands = (expectation.ranges || []).map((range) => ({
+        from: Math.max(definition.min, range.min),
+        to: Math.min(definition.max, range.max),
+        color: EXPECTED_BAND_COLOR,
+    })).filter((band) => band.to > band.from);
+    return [...definition.bandHighlights, ...expectedBands];
+}
+
+// redraw the gauge face only when its bands change, not on every frame
+function applyHighlights(gauge, expectation) {
+    const highlights = gaugeHighlights(gauge.definition, expectation);
+    const key = JSON.stringify(highlights);
+    if (key !== gauge.highlightsKey) {
+        gauge.highlightsKey = key;
+        gauge.instance.update({highlights});
+    }
+}
+
+function formatRanges(ranges, units) {
+    return ranges.map((range) => `${range.min.toLocaleString()}–${range.max.toLocaleString()}`).join(", ") + (units ? ` ${units}` : "");
 }
 
 const activeTweens = new Map();
@@ -302,13 +360,16 @@ function tweenGauge(instance, target, duration) {
 }
 
 // tweenMs: null for live data (library animation); a number for replay, where 0 snaps and >0 eases over that many ms
-function updateGauge(gauge, value, faulty, tweenMs) {
+function updateGauge(gauge, df, faulty, tweenMs) {
+    const {definition, instance, statusElement} = gauge;
+    const value = df[definition.metric];
     if (typeof value !== "number" || !Number.isFinite(value)) {
         return;
     }
 
-    const {definition, instance, statusElement} = gauge;
-    const status = getGaugeStatus(definition, value, faulty);
+    const expectation = resolveExpectation(definition, df);
+    const status = getGaugeStatus(expectation, value, faulty);
+    applyHighlights(gauge, expectation);
     const target = definition.displayValue ? definition.displayValue(value) : value;
     if (tweenMs === null) {
         activeTweens.delete(instance);
@@ -324,6 +385,9 @@ function updateGauge(gauge, value, faulty, tweenMs) {
     }
     statusElement.textContent = status.label;
     statusElement.className = `gauge-status ${status.className}`;
+    statusElement.title = expectation.ranges === null || expectation.label === undefined
+        ? ""
+        : `Expected ${formatRanges(expectation.ranges, definition.displayValue ? "" : definition.units)}`;
 }
 
 export function initialise() {
@@ -335,6 +399,9 @@ export function initialise() {
             gauges.forEach(({instance}) => instance.update(gaugeBorders[getCurrentTheme()]));
         });
     }
+
+    setAdaptiveRanges(readAdaptivePreference(window.localStorage));
+    initialiseAdaptiveToggle();
 
     if (typeof window.RadialGauge !== "function") {
         console.error("RadialGauge library is unavailable; dashboard gauges cannot be initialized");
@@ -375,7 +442,7 @@ export function initialise() {
                 String(definition.min),
                 String(definition.max),
             ],
-            highlights: definition.highlights,
+            highlights: gaugeHighlights(definition, resolveExpectation(definition, NOMINAL_WARM_IDLE)),
             valueDec: definition.decimals,
             valueInt: definition.decimals === 0 ? 1 : 0,
         });
@@ -384,16 +451,57 @@ export function initialise() {
     });
 }
 
+function initialiseAdaptiveToggle() {
+    const toggle = document.getElementById("adaptiveRangesToggle");
+    if (toggle === null || toggle.dataset.bound === "true") {
+        if (toggle !== null) {
+            toggle.checked = isAdaptiveRanges();
+        }
+        return;
+    }
+    toggle.dataset.bound = "true";
+    toggle.checked = isAdaptiveRanges();
+    toggle.addEventListener("change", () => {
+        setAdaptiveRanges(toggle.checked);
+        saveAdaptivePreference(window.localStorage, toggle.checked);
+        refreshRanges();
+        document.dispatchEvent(new CustomEvent(GAUGE_RANGES_CHANGE_EVENT, {detail: {adaptive: toggle.checked}}));
+    });
+}
+
+// re-evaluate the bands and statuses for the reading on show, after the adaptive setting changes
+function refreshRanges() {
+    if (lastFrame !== undefined) {
+        const {df, faults, status} = lastFrame;
+        Object.entries(df).forEach(([metric]) => {
+            const gauge = gauges.get(metric);
+            if (gauge !== undefined) {
+                updateGauge(gauge, df, isGaugeFaulty(gauge.definition, faults), 0);
+            }
+        });
+        updateIndicators(faults, status);
+    } else {
+        gauges.forEach((gauge) => applyHighlights(gauge, resolveExpectation(gauge.definition, NOMINAL_WARM_IDLE)));
+    }
+}
+
+function isGaugeFaulty(definition, faults) {
+    const faultKeys = definition.faultKeys || [];
+    return faults[definition.metric] === true || faultKeys.some((key) => faults[key] === true);
+}
+
 export function update(df, faults = {}, status = undefined, tweenMs = null) {
-    Object.entries(df).forEach(([metric, value]) => {
+    lastFrame = {df, faults, status};
+    Object.entries(df).forEach(([metric]) => {
         const gauge = gauges.get(metric);
         if (gauge !== undefined) {
-            const faultKeys = gauge.definition.faultKeys || [];
-            const faulty = faults[metric] === true || faultKeys.some((key) => faults[key] === true);
-            updateGauge(gauge, value, faulty, tweenMs);
+            updateGauge(gauge, df, isGaugeFaulty(gauge.definition, faults), tweenMs);
         }
     });
+    updateIndicators(faults, status);
+}
 
+function updateIndicators(faults, status) {
     const engineRunningLed = document.getElementById("dashboard-engine-running");
     const crankshaftFaultLed = document.getElementById("dashboard-crankshaft-fault");
     const mapFaultLed = document.getElementById("dashboard-map-fault");
@@ -425,18 +533,13 @@ export function getGaugeCondition(df, faults = {}) {
             return;
         }
 
-        const faultKeys = definition.faultKeys || [];
-        const hasFault = faults[definition.metric] === true ||
-            faultKeys.some((key) => faults[key] === true);
-        if (hasFault) {
+        if (isGaugeFaulty(definition, faults)) {
             condition = "fault";
             return;
         }
 
-        const inExpectedRange = definition.ranges.some((range) =>
-            value >= range.min && value <= range.max
-        );
-        if (condition !== "fault" && !inExpectedRange) {
+        const {ranges} = resolveExpectation(definition, df);
+        if (condition !== "fault" && ranges !== null && !isInRanges(ranges, value)) {
             condition = "warning";
         }
     });

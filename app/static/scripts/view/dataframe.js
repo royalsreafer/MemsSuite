@@ -5,12 +5,32 @@ import * as Identifier from "./identifiers.js";
 import {dataframeLog, ecu, analysis, analysisReport} from "./init.js";
 import {communicationDiagnostics} from "../rosco/mems-communication-diagnostics.js";
 import {refreshCommunicationHealth} from "./communication-health.js";
+import {GAUGE_RANGES_CHANGE_EVENT} from "./gauge-expectations.js";
 
 let replayTimer;
 let replayIndex = 0;
 let replaySpeed = 1;
 let replayPlaying = false;
 let replayStatuses = [];
+
+// replay conditions are judged against the gauge ranges, so recompute them when adaptive ranges are switched
+document.addEventListener(GAUGE_RANGES_CHANGE_EVENT, () => {
+    if (replayStatuses.length === 0) {
+        return;
+    }
+    replayStatuses.forEach((status, index) => {
+        const dataframe = dataframeLog.dataframes[index];
+        if (status !== undefined && dataframe !== undefined) {
+            status.condition = Dashboard.getGaugeCondition(dataframe, status.operationalFaults);
+        }
+    });
+    renderReplayConditionBar();
+    const dataframe = dataframeLog.dataframes[replayIndex];
+    if (dataframe !== undefined) {
+        updateReplayPosition(dataframe, replayStatuses[replayIndex]);
+        updateReplayControls();
+    }
+});
 
 export function dataframeReceived(ecuResponse) {
     console.info(`dataframe received ${JSON.stringify(ecuResponse)}`);

@@ -23,7 +23,7 @@ Notable `0x80` decodings: RPM = bytes 1–2 big-endian; temperatures = byte − 
 
 Notable `0x7D` decodings: throttle angle = byte × 0.6; AFR = byte / 10; lambda = byte × 5 (mV); LTFT = byte − 128; STFT = byte − 100; ignition advance offset = byte − 48.
 
-Notable flags: `_80x0A_IdleSwitch` is bit 4 (`0x10`) of byte `0x0A` as a 0/1 number, set when the throttle is closed (or, without a switch fitted, when the ECU calculates it is closed); `_80x13_IdleSpeedDeviation` is bytes `0x13`–`0x14` big-endian. Both were decoded wrongly up to 0.1.0; `mems-dataframe.test.js` decodes raw frames to pin the offsets, so extend it when changing a decoding.
+Notable flags: `_80x13_IdleSpeedDeviation` is bytes `0x13`–`0x14` big-endian. `_80x0A_IdleSwitch` reads bit 4 (`0x10`) of byte `0x0A`, as the memsfcr protocol wiki documents for a closed throttle, but on the MEMS 1.6 in the sample logs bit 4 is never set and bit 3 (`0x08`) is set whenever the engine is running, so this byte is not a reliable idle signal; the dashboard detects idle from the throttle voltage and MAP instead. Byte `0x0F` (idle set point) is always 0 on that ECU. `mems-dataframe.test.js` decodes raw frames to pin the offsets, so extend it when changing a decoding.
 
 **TODO (expert):** meaning and units of `_7Dx07_LambdaFrequency`, `_7Dx08_LambdaDutycycle`, `_7Dx09_LambdaStatus` values, `_7Dx13_IdleSpeedOffset`, and differences between 1.3, 1.6 and 1.9 frames.
 
@@ -37,6 +37,10 @@ Notable flags: `_80x0A_IdleSwitch` is bit 4 (`0x10`) of byte `0x0A` as a 0/1 num
 All thresholds are in `analysis/analysis-constants.js` (idle RPM ≤ 1300, operating temperature ≥ 78 °C, MAP ≤ 42 kPa running / ≤ 37 kPa warm idle / 100 kPa engine off, battery ≥ 12.8 V healthy and ≥ 13.2 V charging, lambda 10–900 mV, IAC 30–55 steps, coil time ≤ 6 ms at idle, ...). Change values there, not inline.
 
 **TODO (expert):** the reasoning and sources behind each threshold, and which apply only to SPi or MPi engines.
+
+## Dashboard expected ranges
+
+The green band and status on each dashboard gauge come from `view/gauge-expectations.js`. `engineState(df)` classifies each frame (off, starting, idle, overrun, throttle open), and each adaptive gauge maps that, plus coolant or closed loop, to `{label, ranges}`; `ranges: null` means nothing meaningful is expected. The idle RPM and IAC tables are interpolated by coolant temperature and were derived from one MEMS 1.6 cold-start log, so they are the first values to revisit with more logs. The warm end of the IAC table is deliberately the analysis constants (`MIN_IAC_STEPS`–`MAX_IAC_STEPS` at `ECU_ENGINE_OPERATING_TEMPERATURE`), so the gauge and the IAC fault rule agree. With the dashboard's **Adaptive ranges** switch off, every gauge uses its fixed `ranges` and `highlights` in `dashboard.js`. Gauge ranges are display guidance; fault rules live in `analysis/` and are separate.
 
 ## Adding or changing a check
 

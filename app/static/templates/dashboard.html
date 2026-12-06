@@ -1,6 +1,10 @@
 <div class="dashboard-intro alert alert-light border">
     <strong>Live dashboard</strong>
     <span>Gauges show the current ECU reading. Coloured bands indicate expected or warning ranges for the condition shown; detailed fault rules remain available on the Analysis tab.</span>
+    <div class="form-check form-switch mb-0 ms-auto" title="Adapt the expected ranges to the engine's condition, such as a higher idle speed while the engine is cold. Turn off to use fixed warm-engine ranges.">
+        <input class="form-check-input" type="checkbox" role="switch" id="adaptiveRangesToggle" checked>
+        <label class="form-check-label" for="adaptiveRangesToggle">Adaptive ranges</label>
+    </div>
 </div>
 
 <div class="dashboard-replay card p-3 mb-3 is-empty">
