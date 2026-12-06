@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-06
+### Fixed
+
+- In the dark theme, the adjustment names on ECU Data & Tuning (such as Idle Speed Offset and STFT) and the component names on Test Components (such as Fuel Pump) were invisible, and the − and + buttons were faint. They are now readable.
+
 ## [0.1.2] - 2026-12-05
 ### Changed
 
@@ -111,7 +116,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 - Added circuit and sensor status gauges to the live dashboard.
 
-[unreleased]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.2...HEAD
+[unreleased]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/royalsreafer/MemsSuite/compare/v0.0.5...v0.1.0
