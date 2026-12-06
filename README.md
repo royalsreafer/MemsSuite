@@ -18,6 +18,7 @@ The project is the successor to the original MemsFCR diagnostic application.
 - Exports a privacy-conscious support log with connection events and communication metrics; it does not include raw ECU data, ECU ID, or selected serial-port name.
 - Imports a previously exported CSV log for replay and analysis.
 - Provides a light and dark theme that follows the system setting or can be chosen from the header.
+- Zooms from 75% to 125% in 10% steps with the buttons in the footer, Ctrl + scroll or Ctrl + + / Ctrl + −; the zoom is remembered.
 - Provides actuator and adjustment controls where supported by the ECU.
 
 Analysis results are indications based on recorded ECU values and thresholds. They are not a replacement for mechanical or electrical diagnosis.

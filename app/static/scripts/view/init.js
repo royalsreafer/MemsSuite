@@ -14,6 +14,7 @@ import * as Chart from "./charts.js";
 import * as Dashboard from "./dashboard.js";
 import * as View from "./view.js";
 import {initialiseTheme} from "./theme.js";
+import {initialiseZoom} from "./zoom.js";
 import {startCommunicationHealthMonitor} from "./communication-health.js";
 
 export const responseEventQueue = new EventQueue();
@@ -41,6 +42,8 @@ export async function initialise(serialInterface) {
 
         // charts and gauges read the theme when they are created
         initialiseTheme();
+        // before the charts and gauges are created, so they are sized at the saved zoom
+        initialiseZoom();
 
         // create the charts and then show the ecu data tab
         // rendering of the charts gets deferred which interrupts the js loop

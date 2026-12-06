@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+
+- Zoom: make everything in MemsSuite smaller or larger, from 75% to 125% in 10% steps. Use the − and + buttons at the bottom right of the window, Ctrl + scroll (or pinch on a trackpad), or Ctrl + + and Ctrl + − (⌘ on a Mac). Click the percentage or press Ctrl + 0 to return to 100%. The zoom is remembered, and the buttons stay visible when the communication footer is collapsed.
 
 ## [0.2.0] - 2026-12-06
 ### Added

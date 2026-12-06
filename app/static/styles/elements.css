@@ -119,6 +119,23 @@ body {
     white-space: nowrap;
 }
 
+.zoom-controls {
+    flex-shrink: 0;
+}
+
+/* wide enough for "125%", so the buttons don't shift as the zoom changes */
+#zoomResetButton {
+    min-width: 3.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* collapsed to one line, the status text gives way so the zoom buttons stay visible */
+.page-footer.is-collapsed #communication-stream {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .page-footer.is-collapsed .footer-collapse-button::before {
     content: "\25B2";
 }

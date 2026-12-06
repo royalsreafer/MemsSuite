@@ -1,4 +1,5 @@
 import {getCurrentTheme, THEME_CHANGE_EVENT} from "./theme.js";
+import {cssZoom} from "./zoom.js";
 import {
     GAUGE_RANGES_CHANGE_EVENT,
     isInRanges,
@@ -417,17 +418,22 @@ export function initialise() {
         }
         card.dataset.dashboardTooltip = definition.tooltip;
         card.tabIndex = 0;
+        // the tooltip is placed in window pixels; under the web app's CSS zoom its
+        // `left` and `top` are scaled by the zoom too, so divide them back
+        const placeTooltip = (left, top) => {
+            const zoom = cssZoom();
+            card.style.setProperty("--dashboard-tooltip-x", `${Math.max(8, left) / zoom}px`);
+            card.style.setProperty("--dashboard-tooltip-y", `${Math.max(8, top) / zoom}px`);
+        };
         card.addEventListener("pointermove", (event) => {
-            const tooltipWidth = Math.min(480, window.innerWidth * .9);
+            const tooltipWidth = Math.min(480 * cssZoom(), window.innerWidth * .9);
             const left = Math.min(event.clientX + 16, window.innerWidth - tooltipWidth - 8);
             const top = Math.min(event.clientY + 16, window.innerHeight - 160);
-            card.style.setProperty("--dashboard-tooltip-x", `${Math.max(8, left)}px`);
-            card.style.setProperty("--dashboard-tooltip-y", `${Math.max(8, top)}px`);
+            placeTooltip(left, top);
         });
         card.addEventListener("focus", () => {
             const bounds = card.getBoundingClientRect();
-            card.style.setProperty("--dashboard-tooltip-x", `${Math.max(8, bounds.left)}px`);
-            card.style.setProperty("--dashboard-tooltip-y", `${Math.max(8, bounds.bottom + 8)}px`);
+            placeTooltip(bounds.left, bounds.bottom + 8);
         });
 
         const instance = new window.RadialGauge({

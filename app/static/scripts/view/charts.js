@@ -2,6 +2,22 @@ import "../thirdparty/chart.umd.js";
 import * as Identifier from "./identifiers.js";
 import {charts} from "./init.js";
 import {getCurrentTheme, THEME_CHANGE_EVENT} from "./theme.js";
+import {cssZoom} from "./zoom.js";
+
+// Chart.js reads the pointer as if the page were not zoomed, so under the web app's CSS zoom
+// the hovered point and tooltip land at the pointer position times the zoom. Scale it back.
+Chart.register({
+    id: "cssZoomPointer",
+    beforeEvent(chart, args) {
+        const zoom = cssZoom();
+        if (zoom === 1 || args.event.x === null) {
+            return;
+        }
+        args.event.x /= zoom;
+        args.event.y /= zoom;
+        args.inChartArea = chart.isPointInArea(args.event);
+    },
+});
 
 const sparkLength = 120;
 const chartLength = 120;
@@ -83,6 +99,11 @@ export function resetChartHistory() {
 }
 
 function scrollCharts(event) {
+    // Ctrl + scroll zooms the page (zoom.js) rather than scrolling the chart history
+    if (event.ctrlKey) {
+        return;
+    }
+
     const maxOffset = getMaxChartOffset();
 
     if (maxOffset === 0) {

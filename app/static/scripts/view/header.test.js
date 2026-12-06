@@ -50,6 +50,14 @@ describe("header controls", () => {
     });
 });
 
+describe("footer controls", () => {
+    const footer = new DOMParser().parseFromString(read("static/templates/footer.html"), "text/html");
+
+    test.each(["zoomOutButton", "zoomResetButton", "zoomInButton"])("%s is in the footer's status line", (id) => {
+        expect(footer.querySelector(`.communication-health-header .zoom-controls #${id}`)).not.toBeNull();
+    });
+});
+
 describe("offline assets", () => {
     const css = read("static/styles/elements.css");
 
