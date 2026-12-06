@@ -304,8 +304,10 @@ header {
     box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
 }
 
-/* outline buttons default to muted greys that are hard to read on the dark header */
-[data-bs-theme="dark"] .header-controls .btn-outline-secondary {
+/* Bootstrap's grey and dark outline buttons are hard or impossible to read on dark backgrounds:
+   the adjustment labels and component names on the tuning and test pages use btn-outline-dark */
+[data-bs-theme="dark"] .btn-outline-secondary,
+[data-bs-theme="dark"] .btn-outline-dark {
     --bs-btn-color: #e9ecef;
     --bs-btn-border-color: #adb5bd;
     --bs-btn-hover-color: #212529;
