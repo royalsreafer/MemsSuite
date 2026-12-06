@@ -22,10 +22,18 @@ const mimeTypes = {
     ".jpeg": "image/jpeg",
     ".gif": "image/gif",
     ".ico": "image/x-icon",
+    ".csv": "text/csv; charset=utf-8",
 };
 
-http.createServer((request, response) => {
-    const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+const server = http.createServer((request, response) => {
+    let pathname;
+    try {
+        pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    } catch {
+        // malformed percent-encoding such as /%E0
+        response.writeHead(400).end();
+        return;
+    }
     const file = path.join(root, pathname.endsWith("/") ? `${pathname}index.html` : pathname);
 
     if (!file.startsWith(root)) {
@@ -41,6 +49,14 @@ http.createServer((request, response) => {
         response.writeHead(200, {"Content-Type": mimeTypes[path.extname(file)] || "application/octet-stream"});
         response.end(content);
     });
-}).listen(port, "127.0.0.1", () => {
+});
+
+server.on("error", (error) => {
+    console.error(`Could not serve on port ${port}: ${error.message}`);
+    process.exit(1);
+});
+
+// tools/site-screenshots.mjs waits for this line to know this server, not another one, is listening
+server.listen(port, "127.0.0.1", () => {
     console.log(`Serving ${path.relative(repository, root) || "."} at http://127.0.0.1:${port}/`);
 });

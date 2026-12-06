@@ -151,7 +151,7 @@ To preview it locally at http://127.0.0.1:4180/:
 npm run site:serve
 ```
 
-The screenshots in `docs/images/` are taken from a replay of the sample log, so they never contain data from a real recording. Retake them after a visible change to the app:
+The screenshots in `docs/images/` are taken from a replay of the sample log, so they never contain data from a real recording. The same command copies that sample log to `docs/memssuite-sample-log.csv`, which the site offers for download. Retake them after a visible change to the app or the sample log:
 
 ```bash
 npm run site:screenshots

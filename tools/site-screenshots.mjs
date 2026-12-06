@@ -1,4 +1,5 @@
-// Takes the screenshots used by the project website in docs/.
+// Takes the screenshots used by the project website in docs/, and copies the
+// sample log the website offers for download.
 // It replays the committed sample log (no ECU or cable needed), so the images
 // never contain data from a real recording in sample-logs/.
 //
@@ -12,6 +13,8 @@ const port = 4174;
 const baseURL = `http://127.0.0.1:${port}`;
 const fixture = fileURLToPath(new URL("../app/static/scripts/fixtures/test.import-log.csv", import.meta.url));
 const output = fileURLToPath(new URL("../docs/images/", import.meta.url));
+// served from the website itself: a `download` link only saves the file when it is on the same site
+const sampleLog = fileURLToPath(new URL("../docs/memssuite-sample-log.csv", import.meta.url));
 // a cold engine idling a few minutes after starting: shows the adaptive ranges at work
 const frame = 200;
 
@@ -49,16 +52,22 @@ async function scrollTo(page, selector, offset) {
     }, offset);
 }
 
-async function waitForServer() {
-    for (let attempt = 0; attempt < 50; attempt++) {
-        try {
-            await fetch(baseURL);
-            return;
-        } catch {
-            await new Promise((resolve) => setTimeout(resolve, 100));
-        }
-    }
-    throw new Error(`server did not start on ${baseURL}`);
+// resolves once this script's own server is listening, so a different server already
+// on the port is never photographed: if the port is taken, serve.mjs exits instead
+function waitForServer(server) {
+    return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error(`server did not start on ${baseURL}`)), 10000);
+        server.stdout.on("data", (data) => {
+            if (String(data).includes("Serving")) {
+                clearTimeout(timeout);
+                resolve();
+            }
+        });
+        server.once("exit", (code) => {
+            clearTimeout(timeout);
+            reject(new Error(`server exited with code ${code} before it was ready`));
+        });
+    });
 }
 
 async function screenshot(browser, shot, theme) {
@@ -93,12 +102,14 @@ async function screenshot(browser, shot, theme) {
 
 const server = spawn(process.execPath, [fileURLToPath(new URL("../e2e/serve.mjs", import.meta.url))], {
     env: {...process.env, PORT: String(port)},
-    stdio: "inherit",
+    stdio: ["ignore", "pipe", "inherit"],
 });
 
 try {
-    await waitForServer();
+    await waitForServer(server);
     fs.mkdirSync(output, {recursive: true});
+    fs.copyFileSync(fixture, sampleLog);
+    console.log(`wrote ${sampleLog}`);
     const browser = await chromium.launch();
     for (const shot of shots) {
         for (const theme of shot.themes) {

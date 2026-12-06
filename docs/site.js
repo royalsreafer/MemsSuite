@@ -15,19 +15,25 @@ const assetPatterns = {
 
 const osNames = {windows: "Windows", mac: "macOS", linux: "Linux"};
 
+// the desktop build that suits this device, or null when there is none (phones,
+// tablets, ARM Linux) or it can't be told
 function detectOs() {
-    const platform = (navigator.userAgentData?.platform || navigator.platform || navigator.userAgent).toLowerCase();
-    if (/android|iphone|ipad/.test(navigator.userAgent.toLowerCase())) {
+    const userAgent = navigator.userAgent.toLowerCase();
+    const platform = (navigator.userAgentData?.platform || navigator.platform || userAgent).toLowerCase();
+    if (/android|iphone|ipad/.test(userAgent)) {
         return null;
     }
     if (platform.includes("win")) {
         return "windows";
     }
     if (platform.includes("mac")) {
-        return "mac";
+        // an iPad reports itself as a Mac; no Mac has a touch screen
+        return navigator.maxTouchPoints > 1 ? null : "mac";
     }
     if (platform.includes("linux")) {
-        return "linux";
+        // the Linux packages are x86-64 only; navigator.platform keeps the architecture, e.g. "Linux aarch64"
+        const architecture = `${navigator.platform || ""} ${userAgent}`.toLowerCase();
+        return /aarch64|arm/.test(architecture) ? null : "linux";
     }
     return null;
 }
