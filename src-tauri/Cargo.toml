@@ -1,6 +1,6 @@
 [package]
 name = "memssuite"
-version = "0.1.3"
+version = "0.2.0"
 description = "Rover MEMS ECU diagnostics"
 authors = ["Andrew Jackson", "Brian Baas"]
 edition = "2024"

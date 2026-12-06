@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-06
 ### Added
 
 - Adaptive gauge ranges: the expected range on each gauge now follows the engine's condition instead of assuming a warm idle. A cold engine is expected to idle faster with the IAC valve further open (warm-up enrichment), falling as the coolant warms; manifold pressure and battery voltage have their own expectations with the engine off; ignition advance distinguishes idle from overrun and open throttle; air-fuel ratio allows the richer mixture of open loop; and gauges with nothing meaningful to expect, such as engine speed with the engine stopped, say so instead of reporting "outside expected range". The gauge status names the condition it was judged against, and the replay condition bar uses the same ranges.
@@ -124,7 +126,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 - Added circuit and sensor status gauges to the live dashboard.
 
-[unreleased]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.3...HEAD
+[unreleased]: https://github.com/royalsreafer/MemsSuite/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/royalsreafer/MemsSuite/compare/v0.1.0...v0.1.1
