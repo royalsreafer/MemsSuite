@@ -113,7 +113,7 @@ export class OperationalStatus {
 
     //
     // throttle is active if the throttle is > 14 degrees or engine rpm is > 1300
-    // this method is used in the python based analysis, but it not currently used as part of the js implementation
+    // not currently used by the analysis
     //
     get isThrottleActive() {
         return ((this._dataframe._80x09_ThrottlePotSensor > Constant.DEFAULT_IDLE_THROTTLE_POT_VOLTAGE) || (this._dataframe._80x01_EngineRPM > Constant.MAX_IDLE_RPM));
