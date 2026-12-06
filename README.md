@@ -137,7 +137,7 @@ Dependabot opens weekly pull requests for npm, Cargo and GitHub Actions updates.
 
 An exported CSV can be imported from the application using **Import Log**. The import replays the data through the analysis and charts without requiring an ECU connection.
 
-The repository also contains [logging-simulated-faults.csv](logging-simulated-faults.csv), a generated test log containing persistent simulated fault conditions. It is useful for checking chart fault highlighting, elapsed-time navigation, and analysis reporting.
+To try this without an ECU, import [test.import-log.csv](app/static/scripts/fixtures/test.import-log.csv), a short sample log that the automated import tests also use. It is useful for checking log replay, the charts and the analysis report.
 
 ## Safety and diagnostic notes
 
