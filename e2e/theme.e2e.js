@@ -1,12 +1,8 @@
 import {test, expect} from "@playwright/test";
+import {openApp, reloadApp} from "./app.js";
 
 const theme = (page) => page.evaluate(() => document.documentElement.getAttribute("data-bs-theme"));
 const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-
-async function openApp(page) {
-    await page.goto("/");
-    await expect(page.locator("#connectButton")).toBeVisible();
-}
 
 test.describe("system dark mode", () => {
     test.use({colorScheme: "dark"});
@@ -24,8 +20,7 @@ test.describe("system dark mode", () => {
         await expect(page.locator("#themeToggle")).toHaveAttribute("data-theme-preference", "light");
         expect(await theme(page)).toBe("light");
 
-        await page.reload();
-        await expect(page.locator("#connectButton")).toBeVisible();
+        await reloadApp(page);
 
         expect(await theme(page)).toBe("light");
         expect(await background(page)).toBe("rgb(255, 255, 255)");
@@ -44,8 +39,7 @@ test.describe("system light mode", () => {
         await expect(page.locator("#themeToggle")).toHaveAttribute("data-theme-preference", "dark");
         expect(await theme(page)).toBe("dark");
 
-        await page.reload();
-        await expect(page.locator("#connectButton")).toBeVisible();
+        await reloadApp(page);
         expect(await theme(page)).toBe("dark");
     });
 

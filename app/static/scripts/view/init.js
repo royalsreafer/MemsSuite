@@ -60,6 +60,10 @@ export async function initialise(serialInterface) {
         startCommunicationHealthMonitor(() => ecu.isConnected);
 
         logControl.disable();
+
+        // everything is set up and listening; the browser tests (e2e/app.js) wait for this
+        // because the header buttons are in the page, and clickable, before this point
+        document.documentElement.dataset.ready = "true";
     }
 }
 

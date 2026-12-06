@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import {test, expect} from "@playwright/test";
+import {openApp, reloadApp} from "./app.js";
 
 const fixture = fs.readFileSync(new URL("../app/static/scripts/fixtures/test.import-log.csv", import.meta.url), "utf8");
 
@@ -32,8 +33,7 @@ function coldIdleLog(frames = 20) {
 }
 
 async function openDashboard(page) {
-    await page.goto("/");
-    await expect(page.locator("#connectButton")).toBeVisible();
+    await openApp(page);
     await page.waitForFunction(() => document.gauges?.length > 0);
 }
 
@@ -81,8 +81,7 @@ test.describe("adaptive gauge ranges", () => {
         await expect(rpmStatus(page)).toHaveText("Outside expected range");
         expect((await rpmGauge(page)).bands).toEqual([[800, 1250]]);
 
-        await page.reload();
-        await page.waitForFunction(() => document.gauges?.length > 0);
+        await reloadApp(page);
         await expect(page.locator("#adaptiveRangesToggle")).not.toBeChecked();
 
         await page.locator("label[for=adaptiveRangesToggle]").click();

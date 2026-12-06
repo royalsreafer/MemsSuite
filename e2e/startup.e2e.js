@@ -1,4 +1,5 @@
 import {test, expect} from "@playwright/test";
+import {openApp} from "./app.js";
 
 test("the app starts without script errors or missing files", async ({page}) => {
     const problems = [];
@@ -14,8 +15,7 @@ test("the app starts without script errors or missing files", async ({page}) => 
         }
     });
 
-    await page.goto("/");
-    await page.waitForFunction(() => document.querySelector(".ecuchart") && Chart.getChart(document.querySelector(".ecuchart")));
+    await openApp(page);
     await expect(page.locator(".dashboard-gauge").first()).toBeVisible();
 
     expect(problems.filter((problem) => !problem.includes("favicon"))).toEqual([]);
@@ -24,8 +24,7 @@ test("the app starts without script errors or missing files", async ({page}) => 
 test("every tab can be opened without errors", async ({page}) => {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto("/");
-    await page.waitForFunction(() => document.querySelector(".ecuchart") && Chart.getChart(document.querySelector(".ecuchart")));
+    await openApp(page);
 
     for (const id of ["nav-analysis-tab", "nav-profile-tab", "nav-home-tab", "nav-test-tab", "nav-guide-tab", "nav-dashboard-tab"]) {
         await page.locator(`#${id}`).click();

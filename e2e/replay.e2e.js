@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import {test, expect} from "@playwright/test";
+import {openApp} from "./app.js";
 
 const fixture = fs.readFileSync(new URL("../app/static/scripts/fixtures/test.import-log.csv", import.meta.url), "utf8");
 
@@ -36,8 +37,7 @@ async function currentFrame(page) {
 
 async function importLongLog(page) {
     const log = longLog(2000);
-    await page.goto("/");
-    await expect(page.locator("#connectButton")).toBeVisible();
+    await openApp(page);
     await page.locator("#importLogFile").setInputFiles({
         name: "long.csv",
         mimeType: "text/csv",

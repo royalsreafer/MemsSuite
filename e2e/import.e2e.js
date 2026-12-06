@@ -1,14 +1,9 @@
 import fs from "node:fs";
 import {test, expect} from "@playwright/test";
+import {openApp} from "./app.js";
 
 const fixture = fs.readFileSync(new URL("../app/static/scripts/fixtures/test.import-log.csv", import.meta.url), "utf8");
 const payload = '<img src="x" onerror="window.__injected = true">';
-
-async function openApp(page) {
-    await page.goto("/");
-    await expect(page.locator("#connectButton")).toBeVisible();
-    await page.waitForFunction(() => document.querySelector(".ecuchart") && Chart.getChart(document.querySelector(".ecuchart")));
-}
 
 test.describe("importing an untrusted log", () => {
     test("values from the file are shown as text, not markup", async ({page}) => {

@@ -1,11 +1,7 @@
 import {test, expect} from "@playwright/test";
+import {openApp} from "./app.js";
 
 const box = async (page, selector) => page.locator(selector).boundingBox();
-
-async function openApp(page) {
-    await page.goto("/");
-    await expect(page.locator("#connectButton")).toBeVisible();
-}
 
 test.describe("wide desktop", () => {
     test.use({viewport: {width: 1440, height: 700}});

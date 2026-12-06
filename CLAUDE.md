@@ -14,7 +14,7 @@ Any frontend change must work in both. `isLocal` in `view/init.js` tells them ap
 - `app/static/scripts/view/`: UI (dashboard gauges, charts, replay, analysis report, theme).
 - `app/static/templates/`: HTML partials; `templates/faults/analysis-<fault-id>.html` holds each fault's explanation.
 - `app/static/scripts/thirdparty/`: vendored minified Bootstrap, Chart.js, gauge library. Do not edit.
-- `e2e/`: Playwright tests served by `e2e/serve.mjs`.
+- `e2e/`: Playwright tests served by `e2e/serve.mjs`. Open the app with `openApp`/`reloadApp` from `e2e/app.js`: they wait for `<html data-ready>`, set at the end of `initialise()`. Waiting for a header button is not enough, because the buttons exist before the app is listening.
 - `docs/`: the project website (static, GitHub Pages from `main` `/docs`). Its screenshots come from `npm run site:screenshots` (`tools/site-screenshots.mjs`), which replays the sample fixture, never `sample-logs/`.
 
 For protocol, dataframe fields or adding an analysis check, use the `mems-ecu` skill.
