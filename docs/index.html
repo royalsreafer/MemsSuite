@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+    <title>MemsSuite: diagnostics for Rover MEMS 1.3, 1.6 and 1.9 ECUs</title>
+    <meta name="description" content="Free, open-source diagnostics for Rover MEMS 1.3, 1.6 and 1.9 engine ECUs. Live gauges, charts, fault analysis, log replay, component tests and adjustments, in your browser or as a desktop app.">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="MemsSuite: diagnostics for Rover MEMS ECUs">
+    <meta property="og:description" content="Live gauges, charts, fault analysis and log replay for Rover MEMS 1.3, 1.6 and 1.9 engine ECUs. Free and open source.">
+    <meta property="og:image" content="https://royalsreafer.github.io/MemsSuite/images/dashboard-dark.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="images/favicon-32.png">
+    <link rel="apple-touch-icon" href="images/logo.png">
+    <link rel="preload" href="fonts/barlow-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/barlow-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+    <script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+    <nav class="nav container" aria-label="Main">
+        <a class="brand" href="#top">
+            <img src="images/logo.png" alt="" width="32" height="32">
+            <span>MemsSuite</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#analysis">Analysis</a></li>
+            <li><a href="#download">Download</a></li>
+            <li><a href="#start">Get started</a></li>
+            <li><a href="#cable">Cable</a></li>
+        </ul>
+        <a class="nav-github" href="https://github.com/royalsreafer/MemsSuite">
+            <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+            <span>GitHub</span>
+        </a>
+    </nav>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+    <div class="container hero-text">
+        <p class="eyebrow">Rover MEMS 1.3 · 1.6 · 1.9</p>
+        <h1>See what your engine's ECU&nbsp;sees.</h1>
+        <p class="lede">MemsSuite reads live data from the MEMS engine management on classic Minis and other Rover cars. It shows the readings on gauges and charts, checks them for common faults, and lets you test components and adjust idle settings. Use it in your browser or as a desktop app.</p>
+        <div class="actions">
+            <a class="button primary" href="https://web.memsfcr.co.uk">Open the web app</a>
+            <a class="button secondary" id="hero-download" href="#download">Download the desktop app</a>
+        </div>
+        <p class="fineprint">Free and open source (MIT) · Windows, macOS and Linux · <span id="hero-version">Latest release on GitHub</span></p>
+    </div>
+    <div class="container hero-shot">
+        <picture>
+            <source srcset="images/dashboard-light.jpg" media="(prefers-color-scheme: light)">
+            <img src="images/dashboard-dark.jpg" width="2560" height="1600" alt="The MemsSuite dashboard replaying a cold-start log: engine speed 1173 rpm, manifold pressure 40 kPa, throttle 14% and IAC position 80 steps, each with a status line such as 'Within expected range · idle at 23 °C'.">
+        </picture>
+    </div>
+</section>
+
+<section class="section" id="features" aria-labelledby="features-title">
+    <div class="container">
+        <p class="eyebrow">What it does</p>
+        <h2 id="features-title">Everything the ECU reports, in one place</h2>
+        <p class="section-lede">Connect a diagnostic cable, turn on the ignition and click <strong>Connect</strong>. The engine doesn't have to be running.</p>
+
+        <div class="feature-grid">
+            <article class="feature">
+                <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.2"/></svg></div>
+                <h3>Gauges that know the engine is cold</h3>
+                <p>Thirteen dashboard gauges, from engine speed and manifold pressure to fuel trims and ignition advance. The green band shows what to expect <em>right now</em>: a faster idle on a cold engine, different values with the engine off, or on overrun.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4"/><circle cx="12" cy="16.8" r=".6"/></svg></div>
+                <h3>Fault analysis</h3>
+                <p>Sixteen checks look for battery, sensor, idle, lambda, vacuum and stepper motor problems, and explain what each one means and what to check next.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 19h18"/><path d="M4 15l4-5 4 3 4-6 4 4"/></svg></div>
+                <h3>Charts with history</h3>
+                <p>Every value on its own chart against elapsed time, with faults highlighted. Scroll back through older data while recording continues.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4v16l13-8z"/></svg></div>
+                <h3>Record and replay</h3>
+                <p>Save a drive as a CSV log, then replay it later through the same gauges, charts and analysis, with no car or cable needed. A coloured bar shows where in the log the warnings and faults are.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></div>
+                <h3>Component tests and adjustments</h3>
+                <p>Switch the fuel pump, injector, coil, purge valve, lambda heater and more on and off. Adjust the idle speed offset, stepper motor steps, fuel trims and ignition advance, and clear the ECU's fault codes.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg></div>
+                <h3>Connection you can trust</h3>
+                <p>A status light shows how the link to the ECU is doing: frame timing, timeouts and gaps. If something goes wrong, export a support log. It leaves out your ECU data, ECU ID and port name.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" aria-labelledby="tour-title">
+    <div class="container">
+        <p class="eyebrow">A closer look</p>
+        <h2 id="tour-title">Built for the workshop and the driveway</h2>
+        <div class="tour" data-tour>
+            <div class="tour-tabs" role="tablist" aria-label="Screens" hidden>
+                <button type="button" role="tab" id="tour-tab-dashboard" aria-controls="tour-dashboard">Dashboard</button>
+                <button type="button" role="tab" id="tour-tab-charts" aria-controls="tour-charts">Charts</button>
+                <button type="button" role="tab" id="tour-tab-ecudata" aria-controls="tour-ecudata">ECU Data &amp; Tuning</button>
+            </div>
+            <figure class="tour-panel" id="tour-dashboard" role="tabpanel" aria-labelledby="tour-tab-dashboard">
+                <!-- the opposite theme to the hero's screenshot, to show both -->
+                <picture>
+                    <source srcset="images/dashboard-dark.jpg" media="(prefers-color-scheme: light)">
+                    <img src="images/dashboard-light.jpg" width="2560" height="1600" loading="lazy" alt="Dashboard in the other colour theme, with log replay controls, a condition bar, and gauges for engine speed, manifold pressure, throttle and IAC position, each with a small history chart.">
+                </picture>
+                <figcaption><strong>Dashboard.</strong> Gauges with status lights, a short history under each one, and replay controls for an imported log. Light and dark themes follow your system, or pick one in the app.</figcaption>
+            </figure>
+            <figure class="tour-panel" id="tour-charts" role="tabpanel" aria-labelledby="tour-tab-charts">
+                <img src="images/charts-dark.jpg" width="2560" height="1600" loading="lazy" alt="Charts of engine speed, coolant temperature and manifold pressure against elapsed time, showing the coolant warming from 19 to 30 °C.">
+                <figcaption><strong>Charts.</strong> Pick which values to plot, then follow them over time. Here the coolant warms from 19&nbsp;°C while the engine idles.</figcaption>
+            </figure>
+            <figure class="tour-panel" id="tour-ecudata" role="tabpanel" aria-labelledby="tour-tab-ecudata">
+                <img src="images/ecudata-dark.jpg" width="2560" height="1600" loading="lazy" alt="ECU Data and Tuning tab with adjustment controls for idle speed offset, stepper motor steps, idle hot decay, fuel trims and ignition advance, Clear Faults and Reset ECU buttons, and a table of raw ECU values.">
+                <figcaption><strong>ECU Data &amp; Tuning.</strong> Every value the ECU sends, plus the adjustments, Clear Faults and Reset ECU.</figcaption>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="analysis" aria-labelledby="analysis-title">
+    <div class="container split">
+        <div>
+            <p class="eyebrow">Fault analysis</p>
+            <h2 id="analysis-title">Sixteen checks, run on every reading</h2>
+            <p>MemsSuite checks each reading as it arrives, whether it comes from the car or from a replayed log. Each check has its own explanation and the next steps to take, and the built-in Guide covers setting the stepper motor and lost motion gap, the sensors, and the vacuum system.</p>
+            <p class="note">Results are indications based on the ECU's readings. Always confirm a fault with proper electrical and mechanical tests before replacing parts.</p>
+        </div>
+        <ul class="check-list" aria-label="Analysis checks">
+            <li>Battery voltage low</li>
+            <li>Coil timing high</li>
+            <li>Coolant sensor fault</li>
+            <li>Possible thermostat fault</li>
+            <li>Idle fault when cold</li>
+            <li>Idle fault when hot</li>
+            <li>Idle speed control fault</li>
+            <li>Stepper motor (IACV) fault</li>
+            <li>Stepper motor near its limits (jack count high)</li>
+            <li>Inlet air temperature sensor fault</li>
+            <li>MAP reading too high</li>
+            <li>Possible vacuum leak</li>
+            <li>O2 (lambda) system fault</li>
+            <li>Throttle potentiometer circuit fault</li>
+            <li>Fuel pump circuit fault</li>
+            <li>Possible crankshaft position sensor fault</li>
+        </ul>
+    </div>
+</section>
+
+<section class="section section-alt" id="download" aria-labelledby="download-title">
+    <div class="container">
+        <p class="eyebrow">Get MemsSuite</p>
+        <h2 id="download-title">In your browser, or on your laptop</h2>
+        <p class="section-lede">Both versions look and work the same way. Use the web app to get going straight away, or install the desktop app if you'd rather not depend on a particular browser.</p>
+
+        <div class="run-grid">
+            <article class="run-card run-web">
+                <h3>Web app</h3>
+                <p>Nothing to install, and always up to date. Uses Web Serial, so it needs <strong>Chrome or Edge</strong> on a desktop or laptop.</p>
+                <p class="browser-warning" id="serial-warning" hidden>This browser can't open serial ports. Open the web app in Chrome or Edge, or download the desktop app.</p>
+                <a class="button primary" href="https://web.memsfcr.co.uk">Open web.memsfcr.co.uk</a>
+            </article>
+
+            <article class="run-card run-desktop">
+                <h3>Desktop app <span class="version" id="release-version"></span></h3>
+                <p>Talks to the cable natively, so it doesn't depend on which browser you use.</p>
+                <ul class="downloads">
+                    <li data-os="windows">
+                        <span class="os">Windows</span>
+                        <a class="dl" data-asset="windows" href="https://github.com/royalsreafer/MemsSuite/releases/latest">ZIP: app and MSI installer</a>
+                    </li>
+                    <li data-os="mac">
+                        <span class="os">macOS</span>
+                        <a class="dl" data-asset="mac-arm" href="https://github.com/royalsreafer/MemsSuite/releases/latest">Apple silicon (DMG)</a>
+                        <a class="dl" data-asset="mac-intel" href="https://github.com/royalsreafer/MemsSuite/releases/latest">Intel (DMG)</a>
+                    </li>
+                    <li data-os="linux">
+                        <span class="os">Linux x86-64</span>
+                        <a class="dl" data-asset="deb" href="https://github.com/royalsreafer/MemsSuite/releases/latest">Debian/Ubuntu (.deb)</a>
+                        <a class="dl" data-asset="appimage" href="https://github.com/royalsreafer/MemsSuite/releases/latest">AppImage</a>
+                    </li>
+                </ul>
+                <details class="small-print">
+                    <summary>Platform notes and verifying downloads</summary>
+                    <ul>
+                        <li><strong>macOS:</strong> the app is signed but not notarised. If macOS blocks it the first time, allow it in System Settings → Privacy &amp; Security.</li>
+                        <li><strong>Linux:</strong> packages are built on Ubuntu 22.04, so older distributions may not run them. You may need permission to use the serial device, usually by joining the <code>dialout</code> group.</li>
+                        <li><strong>Verifying:</strong> each release includes a <code>SHA256SUMS</code> file and a build provenance attestation. Check a download with <code>gh attestation verify &lt;file&gt; --repo royalsreafer/MemsSuite</code>.</li>
+                    </ul>
+                </details>
+                <p class="all-releases"><a href="https://github.com/royalsreafer/MemsSuite/releases">All releases and release notes</a></p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="start" aria-labelledby="start-title">
+    <div class="container">
+        <p class="eyebrow">Get started</p>
+        <h2 id="start-title">From the car park to live data in five steps</h2>
+        <ol class="steps">
+            <li>
+                <h3>Install the driver</h3>
+                <p>On Windows, install the <a href="https://ftdichip.com/Drivers/VCP.htm">FTDI VCP driver</a>. macOS and Linux already include one.</p>
+            </li>
+            <li>
+                <h3>Plug in the cable</h3>
+                <p>Connect it to the car's diagnostic connector, then to a USB port on your computer.</p>
+            </li>
+            <li>
+                <h3>Ignition on</h3>
+                <p>Turn the key to the on position. You don't need to start the engine to connect.</p>
+            </li>
+            <li>
+                <h3>Connect</h3>
+                <p>Open MemsSuite, click <strong>Connect</strong> and pick the cable's serial port.</p>
+            </li>
+            <li>
+                <h3>Explore</h3>
+                <p>Watch the Dashboard and Charts, read the Analysis, and use <strong>Download Log</strong> to keep a recording.</p>
+            </li>
+        </ol>
+
+        <aside class="try-it">
+            <div>
+                <h3>No car to hand?</h3>
+                <p>Download the sample log, open the web app and click <strong>Import Log</strong>. It replays a short cold start through the gauges, charts and analysis.</p>
+            </div>
+            <a class="button secondary" href="https://raw.githubusercontent.com/royalsreafer/MemsSuite/main/app/static/scripts/fixtures/test.import-log.csv" download="memssuite-sample-log.csv">Download the sample log</a>
+        </aside>
+    </div>
+</section>
+
+<section class="section section-alt" id="cable" aria-labelledby="cable-title">
+    <div class="container split">
+        <div>
+            <p class="eyebrow">Hardware</p>
+            <h2 id="cable-title">The cable</h2>
+            <p>MEMS ECUs talk over a 3-pin diagnostic connector at 5&nbsp;V TTL levels, so you need a USB-to-serial cable with a matching plug. Choose one built around a <strong>genuine FTDI</strong> chip: some cheaper chips can't keep the timing the ECU expects, and won't connect reliably.</p>
+            <p>The original MemsFCR site has <a href="https://memsfcr.co.uk/ecu-cable/">where to buy one, the pinout and parts to build your own</a>.</p>
+        </div>
+        <ul class="facts">
+            <li><span>Interface</span> USB to 5&nbsp;V TTL serial (not RS-232)</li>
+            <li><span>Chip</span> Genuine FTDI, for example the TTL-232R-5V</li>
+            <li><span>Connector</span> Rover 3-pin diagnostic plug</li>
+            <li><span>Watch out</span> Some cars have a second, identical connector for the alarm or immobiliser. On a Mini SPi the engine ECU's plug is the beige one.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="section" aria-labelledby="safety-title">
+    <div class="container">
+        <div class="callout">
+            <h2 id="safety-title">Use the controls with care</h2>
+            <p>Component tests and adjustments change what the engine does. Only use them when you understand their effect, follow the instructions MemsSuite shows, and switch the ignition off when asked so the ECU saves your adjustments.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" aria-labelledby="about-title">
+    <div class="container split">
+        <div>
+            <p class="eyebrow">About</p>
+            <h2 id="about-title">The successor to MemsFCR</h2>
+            <p>MemsSuite, formerly WebMemsFCR, keeps the diagnostics of the original MemsFCR application, with a new interface that runs in the browser and as a desktop app. It's written by Andrew Jackson and Brian Baas and released under the MIT licence.</p>
+            <p>For technical guides on fuel injection, lambda sensors, fuel trims and vacuum leaks, see <a href="https://memsfcr.co.uk/">memsfcr.co.uk</a>.</p>
+        </div>
+        <div class="link-cards">
+            <a class="link-card" href="https://github.com/royalsreafer/MemsSuite">
+                <strong>Source code</strong>
+                <span>Browse, build it yourself, or contribute on GitHub.</span>
+            </a>
+            <a class="link-card" href="https://github.com/royalsreafer/MemsSuite/issues">
+                <strong>Report a problem</strong>
+                <span>Open an issue. A support log from the app helps.</span>
+            </a>
+            <a class="link-card" href="https://github.com/royalsreafer/MemsSuite/blob/main/CHANGELOG.md">
+                <strong>What's new</strong>
+                <span>Every change, release by release.</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <p>MemsSuite · MIT licence · © 2026 Andrew Jackson and Brian Baas</p>
+        <p>Not affiliated with MG Rover Group or any vehicle manufacturer.</p>
+    </div>
+</footer>
+</body>
+</html>

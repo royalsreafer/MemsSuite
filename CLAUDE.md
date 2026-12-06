@@ -15,6 +15,7 @@ Any frontend change must work in both. `isLocal` in `view/init.js` tells them ap
 - `app/static/templates/`: HTML partials; `templates/faults/analysis-<fault-id>.html` holds each fault's explanation.
 - `app/static/scripts/thirdparty/`: vendored minified Bootstrap, Chart.js, gauge library. Do not edit.
 - `e2e/`: Playwright tests served by `e2e/serve.mjs`.
+- `docs/`: the project website (static, GitHub Pages from `main` `/docs`). Its screenshots come from `npm run site:screenshots` (`tools/site-screenshots.mjs`), which replays the sample fixture, never `sample-logs/`.
 
 For protocol, dataframe fields or adding an analysis check, use the `mems-ecu` skill.
 

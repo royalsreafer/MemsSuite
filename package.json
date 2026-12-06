@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --testPathIgnorePatterns=/dist/",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "site:serve": "node e2e/serve.mjs docs 4180",
+    "site:screenshots": "node tools/site-screenshots.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

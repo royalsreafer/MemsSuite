@@ -66,6 +66,8 @@ app/static/scripts/
   rosco/                  ECU protocol and dataframe handling
   view/                   Dashboard, chart, import, and report UI
 e2e/                      Playwright browser tests
+docs/                     Project website (GitHub Pages)
+tools/                    Website screenshot script
 Make.bat                  Windows Tauri build and launch script
 Makefile                  macOS Tauri build targets
 package.json              JavaScript test dependencies
@@ -138,6 +140,22 @@ Dependabot opens weekly pull requests for npm, Cargo and GitHub Actions updates.
 An exported CSV can be imported from the application using **Import Log**. The import replays the data through the analysis and charts without requiring an ECU connection.
 
 To try this without an ECU, import [test.import-log.csv](app/static/scripts/fixtures/test.import-log.csv), a short sample log that the automated import tests also use. It is useful for checking log replay, the charts and the analysis report.
+
+## Project website
+
+The project website is a static page in [docs/](docs/), served by GitHub Pages (Settings → Pages → Deploy from a branch → `main`, `/docs`). It has no build step. The download links and version are filled in from the latest GitHub Release when the page loads; without JavaScript they open the releases page.
+
+To preview it locally at http://127.0.0.1:4180/:
+
+```bash
+npm run site:serve
+```
+
+The screenshots in `docs/images/` are taken from a replay of the sample log, so they never contain data from a real recording. Retake them after a visible change to the app:
+
+```bash
+npm run site:screenshots
+```
 
 ## Safety and diagnostic notes
 
